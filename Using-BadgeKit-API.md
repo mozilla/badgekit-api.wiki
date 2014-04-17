@@ -1,0 +1,179 @@
+You can use the BadgeKit API to implement badging processes in your own sites and applications. Whether you're using the BadgeKit Web app or your own admin interface, you can use the BadgeKit API endpoints to interact with badge data and receive notification of events by configuring your own webhooks. This guide will begin to show you how you can utilize the BadgeKit API in your own sites.
+
+__We will be continuously adding guidelines on using the API to carry out specific processes using your chosen technologies - watch this space!__
+
+## Before you start
+
+Before you start using this guide, you should first have a working installation of the BadgeKit API, which should be running before you attempt to run your own code. If you are using the BadgeKit Web app, you may wish to have it running too. See the following guides for getting your installation(s) setup:
+
+* [BadgeKit Self-Hosting Guide](https://github.com/mozilla/openbadges-badgekit/wiki/BadgeKit-Self-Hosting-Guide) _Includes detailed instructions for setting up both BadgeKit API and Web app._
+* [BadgeKit API](https://github.com/mozilla/badgekit-api/wiki)
+
+You will need the master secret you set during your BadgeKit API installation to access the endpoints and to receive notifications via your webhook URL.
+
+### References
+
+If you look at the [BadgeKit Web app dependencies](https://github.com/mozilla/openbadges-badgekit/blob/master/package.json), you will see [badgekit-api-client](https://github.com/mozilla/badgekit-api-client) is in there. The app uses this resource to access the API, so it's worth checking out for an indicator of how you can use node.js to work with BadgeKit in your own site.
+
+## Preparation
+
+Let's work through a simple example that will demonstrate how you access the API endpoints. _To start with we will use node.js examples, but we will be adding examples of using other technologies soon._
+
+For an overview of the available endpoints in BadgeKit API, see the project [docs](https://github.com/mozilla/badgekit-api/tree/master/docs).
+
+To access any of the data handled by the API, your code needs to authenticate its requests using a JWT token in the authorization header, which we will demonstrate below. For a fuller explanation see the [Authorization](https://github.com/mozilla/badgekit-api/tree/master/docs/authorization.md) guide.
+
+Since we need to sign our requests to the API, we will use [JWS](https://github.com/brianloveswords/node-jws) for signing within our node app. You can install this in your node app directory as follows:
+
+```
+npm install jws
+```
+
+We will also be using `express` - if you are starting a new node app to use with the BadgeKit API you may wish to follow the steps in this guide: [Getting Started with Node.js on Heroku](https://devcenter.heroku.com/articles/getting-started-with-nodejs) - _you can use this as a guide even if you aren't using Heroku, just omit the steps related specifically to Heroku for a local setup, which you can later push to an online service of your choice._
+
+__The code in this guide can be used in a standard node.js setup - if you have a "Hello World" app after following the tutorial linked above, you can add your code to that:__
+
+```
+var express = require("express");
+var logfmt = require("logfmt");
+var app = express();
+
+app.use(logfmt.requestLogger());
+
+var port = Number(process.env.PORT || 5000);
+app.listen(port, function() {
+  console.log("Listening on " + port);
+});
+```
+
+Using this setup, running `foreman start` will start your app running at port 5000, so you could access it in the browser as follows for a local install: `localhost:5000`.
+
+## Admin levels
+
+Before we get stuck into the details of making an API call, let's take a moment to explain the admin levels that are built into BadgeKit. You may have noticed that the BadgeKit API database has tables for `systems`, `issuers` and `programs`. These are entirely optional levels of admin we built into the data following experiences with real-world badging systems. You do not need to use these in your own sites - as long as you have a `system` entry in your BadgeKit API database, your badges can simply be associated with that system. If you do choose to use the other admin levels, here is how they work:
+
+* a `system` may involve multiple `issuers`
+* an `issuer` may involve multiple `programs`
+* a `program` may involve multiple badges.
+
+These are designed to accommodate the fact that a badging system could be an umbrella organization such as a city-wide educational authority, with multiple smaller organizations issuing badges (e.g. schools, libraries etc) and multiple educational programs awarding badges, for example on particular subjects or disciplines.
+
+However you choose to organize your admin levels, each time you make a call to the API you will need to specify them. The simplest API calls require at least the name of a system, and you can optionally include issuer and program names to filter the data returned.
+
+## Retrieve badge data
+
+To make the request and sign it, we create the following variables:
+
+```
+var http = require("http");
+var jws = require('jws');
+```
+
+### Authentication data
+
+When we make a request, we will sign a set of data items representing authentication claims. You can see an overview of the claims on the [Authorization](https://github.com/mozilla/badgekit-api/blob/update-docs/docs/authorization.md) page and should configure them to suit your own system. The excerpt below demonstrates a structure you could use:
+
+```
+var claimData = {
+	header: {typ: 'JWT', alg: 'HS256'},
+		payload: {
+			key: 'master',
+			exp: Date.now() + (1000 * 60),
+			method: 'GET',
+			path: '/systems/badgekit/badges'
+	},
+	secret: 'yoursecret'
+};
+```
+
+We use the `HS256` algorithm, with `master` as the key and the current time plus 60 seconds as the expiry time for this token. You should of course alter `GET` to `POST` or `PUT` for posting or updating data rather than fetching it. Include the path for the endpoint you need - this example is to retrieve all badges in the `badgekit` system (alter it if your system has a different name - it should be whatever you entered in the `system` database table as `slug`). Finally, you should set the secret to the master secret value you chose when you configured your BadgeKit API.
+
+We will sign the data and include the resulting token when we make the request.
+
+_If you want to retrieve badges for a particular issuer or program, you need to append the details to your path as follows:_
+
+```
+/* example above */
+/systems/:systemSlug/badges
+
+/* example using particular issuer */
+/systems/:systemSlug/issuers/:issuerSlug/badges
+
+/* example using particular program */
+/systems/:systemSlug/issuers/:issuerSlug/programs/:programSlug/badges
+```
+
+_Most of the API calls use this hierarchical structure._
+
+__Before trying to retrieve a list of badges, you will of course need to add some badges to your data - you can use the BadgeKit app to create and publish some badges if you have it installed!__
+
+### Request data
+
+Now we can define the request data:
+
+```
+var requestOptions = {
+	host : 'your.badgekit.api.location.com', 
+	path : '/systems/badgekit/badges', 
+	method : 'GET', 
+	headers: { 'Authorization': 'JWT token="' + jws.sign(claimData) + '"' }
+};
+```
+
+Alter the `host` value to reflect the location of your BadgeKit API (_not including "http" or "https"_). The path and method must match the values you included in your claim data or authentication will fail. In the last line we sign the claim data and include it in the `Authorization` header for the request.
+
+### Making a request
+
+With your claim data and request options prepared, you can make a call to your BadgeKit API. The following excerpt demonstrates:
+
+```
+var apiRequest = http.request(requestOptions, function(apiResult) {
+	apiResult.on('data', function(badgeData) {
+		//process badgeData
+
+	}); 
+});
+```
+
+### Processing the results
+
+You can now do what you want with the returned JSON data. The following example shows how you can write data to the page in an express app:
+
+```
+app.get('/', function(req, res) {
+	res.send("Badges: "+badgeData);
+});
+```
+
+You can use `JSON.parse(badgeData)` to parse the data and access the elements within it in your own algorithm.
+
+_You will also need to handle errors and tidy up following your request call:_
+
+```
+apiRequest.end();
+
+apiRequest.on('error', function(e) {
+	console.error(e);
+});
+```
+
+## Badge data
+
+When you retrieve the badge data, you will see the JSON structures your sites will be parsing. Badges are included in a `badges` array, and each badge has a series of data items associated with it. If you try altering your path to retrieve a specific badge you will see these details a little more clearly:
+
+```
+/* path */
+/systems/:systemSlug/badges/:badgeSlug
+```
+
+You could then parse the data within the badge, for example writing the badge image into an HTML element:
+
+```
+res.send("badge: <img src='"+JSON.parse(badgeData).badge.imageUrl+"'/>");
+```
+
+This is a simplistic example, but you can hopefully begin to see how you can use the API to interact with badge data.
+
+Check out the other BadgeKit API endpoints in the [docs](https://github.com/mozilla/badgekit-api/tree/master/docs).
+
+__We will be following this guide soon with additional guidance on using other endpoints in the API, using other technologies to access the API and using the webhooks to receive notification of badging events.__
