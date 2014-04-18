@@ -62,7 +62,7 @@ However you choose to organize your admin levels, each time you make a call to t
 
 ## Retrieve badge data
 
-To make the request and sign it, we create the following variables:
+To make the request and sign it in node, we create the following variables:
 
 ```
 var http = require("http");
@@ -90,7 +90,7 @@ We use the `HS256` algorithm, with `master` as the key and the current time plus
 
 We will sign the data and include the resulting token when we make the request.
 
-_If you want to retrieve badges for a particular issuer or program, you need to append the details to your path as follows:_
+_If you want to retrieve badges for a particular issuer or program, append your path as follows:_
 
 ```
 /* example above */
@@ -103,9 +103,13 @@ _If you want to retrieve badges for a particular issuer or program, you need to 
 /systems/:systemSlug/issuers/:issuerSlug/programs/:programSlug/badges
 ```
 
-_Most of the API calls use this hierarchical structure._
+Most of the API calls use this hierarchical structure.
 
-__Before trying to retrieve a list of badges, you will of course need to add some badges to your data - you can use the BadgeKit app to create and publish some badges if you have it installed!__
+---
+
+> Before trying to retrieve a list of badges, you will of course need to add some badges to your data if you don't have any yet - you can use the BadgeKit Web app to create and publish badges if you have it installed! Otherwise, you will need to add some entries to your `badges` table - NOT the `badgeInstances` table, which is for awarded badges.
+
+---
 
 ### Request data
 
@@ -120,7 +124,7 @@ var requestOptions = {
 };
 ```
 
-Alter the `host` value to reflect the location of your BadgeKit API (_not including "http" or "https"_). The path and method must match the values you included in your claim data or authentication will fail. In the last line we sign the claim data and include it in the `Authorization` header for the request.
+Alter the `host` value to reflect the location of your BadgeKit API (_not including "http" or "https"_). The path and method must match the values you included in your claim data or authentication will fail. In the last line we sign the claim data and include the token in the `Authorization` header for the request.
 
 ### Making a request
 
