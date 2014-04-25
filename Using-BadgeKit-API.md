@@ -170,6 +170,62 @@ When you retrieve the badge data, you will see the JSON structures your sites wi
 /systems/:systemSlug/badges/:badgeSlug
 ```
 
+The following demonstrates the returned JSON structure for a single badge:
+
+```
+{
+	"badge": 
+	{
+		"id": 31,
+		"slug": "coffeelandia-assistant-store-manager",
+		"name": "Coffeelandia Assistant Store Manager",
+		"strapline": "Achieved level of Assistant Store Manager, can perform various store tasks. Leadership, financial expertise, and dynamic problem solving.",
+		"earnerDescription": "Earning the Coffeelandia Assistant Store Manager represents significant commitment to the Coffelandia ethos. We believe in fair trade, fair work and fair play: our Assistant Managers represent those values and more. When you earn this badge, you earn a permanent and special place in our Coffelandia family.",
+		"consumerDescription": "At Coffelandia, we believe in fair trade, fair work and fair play:  our Assistant Managers represent those high values and more. Earning the Coffeelandia  Assistant Store Manager represents an awesome commitment to the Coffelandia ethos and completion of our rigorous assistant manager training. These badge earners have not only  performed all of the roles and duties of all team members, they have also exhibited superior communication skills, dynamic customer service, and perhaps most importantly, they have repeatedly demonstrated a deep and abiding love for coffee and the people who drink it. We only wish that you could smell this badge because it would smell like Coffelandia love.",
+		"issuerUrl": "www.coffeeland.ia",
+		"rubricUrl": "",
+		"timeValue": 0,
+		"timeUnits": "minutes",
+		"limit": 0,
+		"unique": 0,
+		"created": "2014-04-25T10:10:53.000Z",
+		"imageUrl": "http://yourbadgekitappsite.com/images/badge/51",
+		"archived": false,
+		"system": 
+		{
+			"id": 1,
+			"slug": "badgekit",
+			"url": "http://yourbadgekitappsite.com",
+			"name": "Lovely System",
+			"email": null,
+			"imageUrl": null
+		},
+
+		"criteriaUrl": "http://yourbadgekitappsite.com/badge/coffeelandia-assistant-store-manager/criteria",
+		"criteria": 
+		[
+			{
+				"description": "Performs all roles and duties of a Team Member. ",
+				"required": 1,
+				"note": ""
+			},
+
+			{
+				"description": "Models, upholds, and communicates existing and new policies, practices, and standards. ",
+				"required": 1,
+				"note": ""
+			},
+
+			{
+				"description": "Assists in development of and execution of local sales building and national marketing programs. ",
+				"required": 1,
+				"note": ""
+			}
+		]
+	}
+}
+```
+
 You could then parse the data within the badge, for example writing the badge image into an HTML element:
 
 ```
@@ -180,4 +236,7 @@ This is a simplistic example, but you can hopefully begin to see how you can use
 
 Check out the other BadgeKit API endpoints in the [docs](https://github.com/mozilla/badgekit-api/tree/master/docs).
 
-__We will be following this guide soon with additional guidance on using other endpoints in the API, using other technologies to access the API and using the webhooks to receive notification of badging events.__
+See also:
+* [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges)
+
+__More guides on the way!__
