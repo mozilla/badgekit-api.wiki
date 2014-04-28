@@ -60,7 +60,9 @@ The database details should match the one you just created. The master secret is
 
 ## Resources
 
-To get started with the API, see [Using BadgeKit API](https://github.com/mozilla/badgekit-api/wiki/Using-BadgeKit-API).
+To get started with the API, see these initial guides:
+* [Using BadgeKit API](https://github.com/mozilla/badgekit-api/wiki/Using-BadgeKit-API)
+* [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges)
 
 See also the following resources:
 * [API Introduction](https://github.com/mozilla/openbadges-badgekit/wiki/BadgeKit-API-Introduction)
@@ -68,7 +70,7 @@ See also the following resources:
 * [BadgeKit Help and FAQs](https://badgekit.org/help)
 * [Glossary](https://github.com/mozilla/openbadges-badgekit/wiki/Glossary)
 
-__We will be adding detailed guides to using the API endpoints and webhooks soon - check back for updates!__
+__We will be continually adding more detailed guides to using the API endpoints and webhooks - check back for updates!__
 
 You can see an overview of the API endpoints in the repo now: https://github.com/mozilla/badgekit-api/blob/master/docs/api-endpoints.md
 
