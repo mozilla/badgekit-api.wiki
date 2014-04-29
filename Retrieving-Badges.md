@@ -345,4 +345,221 @@ If you're using the BadgeKit Web app to create and publish badges, some of the U
 
 For more about badge metadata, see the current [assertion specification](https://github.com/mozilla/openbadges-specification/blob/master/Assertion/latest.md).
 
-__This guide will be expanded really soon to include examples of processing the returned JSON data/ looping through a badge list to parse/ present data for individual badges within HTML.__
+### Example
+
+Let's look at a more complete example of processing badges in a simple node.js app. Let's say our app's main script starts in the following standard way:
+
+```
+var express = require("express");
+var logfmt = require("logfmt");
+var app = express();
+var http = require("http");
+var jws = require('jws');
+
+app.use(logfmt.requestLogger());
+
+var port = Number(process.env.PORT || 5000);
+app.listen(port, function() {
+	console.log("Listening on " + port);
+});
+```
+
+We will create a home page for the app in which we list all currently available published badges for a system. We will use the API call we used above to retrieve the list of badges and will loop through it, writing the details of each one to the page, including the badge name, image and strapline. 
+
+We will also accompany each badge with a link to view more details in a second page. In that page we will retrieve the badge slug and query for the details of that particular badge, writing additional details to the page including the earner description and the badge criteria. You can alter the code to retrieve any of the other data items you see in the badge JSON.
+
+The following section will define what happens when the user visits the app home page:
+
+```
+//HOME PAGE
+app.get('/', function(req, res) {
+
+//query for badges using API endpoint
+
+//show the list of badges in HTML
+
+}
+```
+
+First inside this function, we can define the request data and sign it within our request options as we did in the above examples:
+
+```
+var claimData = {
+	header: {typ: 'JWT', alg: 'HS256'},
+	payload: {
+		key: 'master',
+		exp: Date.now() + (1000 * 60),
+		method: 'GET',
+		path: '/systems/badgekit/badges?published=true'
+	},
+	secret: 'yoursecret'
+};
+
+var requestOptions = {
+	host : 'yourapilocation.com',
+	path : '/systems/badgekit/badges?published=true', 
+	method : 'GET', 
+	headers: { 'Authorization': 'JWT token="' + jws.sign(claimData) + '"' }
+};
+```
+
+Now, still inside the `app.get` function for the home page, we can carry out the request:
+
+```
+var apiRequest = http.request(requestOptions, function(apiResult) {
+
+	var response = [];
+	apiResult.setEncoding('utf8');
+	apiResult.on('data', function(badgeData) {
+		response.push(badgeData);
+	});
+	apiResult.on('end', function(){
+		//write the data out
+
+	});
+
+});
+
+apiRequest.on('error', function(e) {
+	console.error(e);
+});
+apiRequest.end();
+```
+
+Inside the `data` function we push the received data to an array in case it doesn't arrive in one chunk. Inside the `end` function we can process the final data and write parts of it to HTML:
+
+```
+//prepare the page outline - add some CSS!
+var outputHTML="<html>"+
+	"<head>"+
+	"<title>BADGES</title>"+
+	"<style type='text/css'>"+
+	"//put some css here"+
+	"</style>"+
+	"</head>"+
+	"<body>"+
+	"<h1>Current Active Badges</h1>"+
+	"<div class='badges'>";
+
+//parse the returned badge data, badges are in a "badges" array
+var badges=JSON.parse(response.join('')).badges; 
+var b;
+//loop through the array
+for(b=0; b<badges.length; b++){
+	//badge name in heading
+	outputHTML+="<h2>"+badges[b].name+"</h2>";
+	//badge image plus name in alt attribute
+	outputHTML+="<img alt='"+badges[b].name+"' src='"+badges[b].imageUrl+"'/>";
+	//strapline in paragraph
+	outputHTML+="<p>"+badges[b].strapline+"</p>";
+	//link to badge page including slug parameter
+	outputHTML+="<a href='badge?slug="+badges[b].slug+"'>More</a>";
+}
+//finish page
+outputHTML+="</div></body></html>";
+//write HTML out
+res.send(outputHTML);
+```
+
+For simplicity we create an HTML outline as a string variable - your own sites will likely use a more efficient method! Notice that we include a link to the page we will list the details for a particular badge in - we add the slug as a parameter to the URL, so we will be able to retrieve it when the user navigates to that page. 
+
+This is what the result looks like with a little CSS added:
+
+![Badge List](https://cloud.githubusercontent.com/assets/6666370/2834834/023a81a6-cfe1-11e3-9c02-9a34aa2735b5.png)
+
+Now let's create the page the badges link to. After the `app.get('/'` home page function, add another for the badge page:
+
+```
+//BADGE PAGE
+app.get('/badge', function(req, res) {
+//show the details for this badge
+});
+```
+
+Inside the function, get the badge slug, which we passed as a parameter from the badge listing above:
+
+```
+var slug=req.param("slug");
+var badgePath="/systems/badgekit/badges/"+slug;
+```
+
+We build the path for the badge by adding the slug to the endpoint. Now we can use the same technique as above to create the claim data and request, with the path variable we just defined:
+
+```
+var claimData = {
+	header: {typ: 'JWT', alg: 'HS256'},
+	payload: {
+		key: 'master',
+		exp: Date.now() + (1000 * 60),
+		method: 'GET',
+		path: badgePath
+	},
+	secret: 'yoursecret'
+};
+
+var requestOptions = {
+	host : 'yourapilocation.com',
+	path : badgePath, 
+	method : 'GET', 
+	headers: { 'Authorization': 'JWT token="' + jws.sign(claimData) + '"' }
+};
+```
+
+Now we can make the request and include the same event functions as before (still inside the `badge` page section):
+
+```
+var apiRequest = http.request(requestOptions, function(apiResult) {
+	var response = [];
+	apiResult.setEncoding('utf8');
+	apiResult.on('data', function(badgeData) {
+		response.push(badgeData);
+	});
+	apiResult.on('end', function(){
+		//process the data
+	});
+});
+
+apiRequest.on('error', function(e) {
+	console.error(e);
+});
+apiRequest.end();
+```
+
+Inside the `on` function, create the page outline, process the data and write the output as before:
+
+```
+var outputHTML="<html>"+
+	"<head>"+
+	"<title>BADGE</title>"+
+	"<style type='text/css'>"+
+	"//add some CSS"+
+	"</style>"+
+	"</head>"+
+	"<body>";
+	//the badge data is in "badge"
+	var badgeData = JSON.parse(response.join('')).badge;
+	//badge name in heading	
+	outputHTML+="<h1>"+badgeData.name+"</h1>";
+	outputHTML+="<div class='badge'>";
+	outputHTML+="<img alt='"+badgeData.name+"' src='"+badgeData.imageUrl+"'/>";
+	outputHTML+="<p>"+badgeData.strapline+"</p>";
+	outputHTML+="<p class='desc'>"+badgeData.earnerDescription+"</p>";
+
+	//loop through criteria - write to list
+	var c;
+	var criteria=badgeData.criteria;
+	if(criteria.length>0) outputHTML+="<h2>Criteria:</h2><ul>";
+	for(c=0; c<criteria.length; c++){
+		outputHTML+="<li>"+criteria[c].description+"</li>";
+	}
+	if(criteria.length>0) outputHTML+="</ul>";
+	
+	//link to badge application page
+	outputHTML+="<a href='apply?slug="+badgeData.slug+"'>Apply</a>";
+	outputHTML+="</div></body></html>";
+	res.send(outputHTML);
+```
+
+The endpoint for a single badge returns the badge data under `badge` in the JSON, rather than the `badges` array the list of badges was returned in. This time we also loop through the badge criteria, writing them out as a list. We include a link to an `apply` page, which you could use to facilitate earner applications - __that's next on the list of guides coming soon!__
+
+![Badge Page](https://cloud.githubusercontent.com/assets/6666370/2835227/6c20aed8-cfe6-11e3-84ef-a7568940c71f.png)
