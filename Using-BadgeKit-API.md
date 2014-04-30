@@ -25,7 +25,7 @@ To access any of the data handled by the API, your code needs to authenticate it
 
 Since we need to sign our requests to the API, we will use [JWS](https://github.com/brianloveswords/node-jws) for signing within our node app. You can install this in your node app directory as follows:
 
-```
+```sh
 npm install jws
 ```
 
