@@ -48,7 +48,7 @@ To install and run the BadgeKit API on its own:
 * Use `schema.sql` in the BadgeKit API root directory to create the database tables.
 * Insert an issuer system entry in your database, e.g. `INSERT INTO systems (slug, name) VALUES ('badgekit', 'Your System');`
 * Set the configuration details, e.g.
-```
+```sh
 DB_HOST=localhost
 DB_NAME=badgekitapi
 DB_PASSWORD=yourpassword
