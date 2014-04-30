@@ -12,8 +12,8 @@ As with all of the API calls, your requests must be authenticated.
 
 You can retrieve all badges within a System using the following path:
 
-```
-/systems/system-slug/badges
+```js
+"/systems/system-slug/badges"
 ```
 
 The `system-slug` should be the slug for your System. 
@@ -22,7 +22,7 @@ __Every instance of BadgeKit API needs at least one entry in the`systems` table 
 
 The following code excerpt demonstrates how this might look in a node.js app, including authentication. In this example the System is named `badgekit`, the location of the BadgeKit API is `yourapilocation.com` and the API secret is `yoursecret`:
 
-```
+```js
 var jws = require('jws');
 
 //...
@@ -52,15 +52,15 @@ Below we look at the [response structure](#json-response).
 
 In BadgeKit admin, a System can include multiple Issuers. To retrieve the badges within an Issuer, the API provides the following endpoint:
 
-```
-/systems/system-slug/issuers/issuer-slug/badges
+```js
+"/systems/system-slug/issuers/issuer-slug/badges"
 ```
 
 Again, the system and issuer slug values should match what's in your BadgeKit API database.
 
 Here is a corresponding node.js example:
 
-```
+```js
 var jws = require('jws');
 
 //...
@@ -90,15 +90,15 @@ In this case the Issuer slug is `newtown-library`.
 
 In BadgeKit admin, a System can have multiple Issuers and an Issuer can have multiple Programs. To retrieve the badges for a particular Program, the API provides the following endpoint:
 
-```
-/systems/system-slug/issuers/issuer-slug/programs/program-slug/badges
+```js
+"/systems/system-slug/issuers/issuer-slug/programs/program-slug/badges"
 ```
 
 The System, Issuer and Program slug values should match the entries in your BadgeKit API database.
 
 The corresponding node.js example for this endpoint would be as follows:
 
-```
+```js
 var jws = require('jws');
 
 //...
@@ -128,20 +128,20 @@ In this case the Program slug is `great-readers`.
 
 You can use BadgeKit API to retrieve the data for a specific badge using the following endpoint, which includes the badge slug:
 
-```
-/systems/system-slug/badges/badge-slug
+```js
+"/systems/system-slug/badges/badge-slug"
 ```
 
 For a specific badge within an Issuer and/or Program, the path would be adjusted as follows:
 
-```
-/systems/system-slug/issuers/issuer-slug/badges/badge-slug
-/systems/system-slug/issuers/issuer-slug/programs/program-slug/badges/badge-slug
+```js
+"/systems/system-slug/issuers/issuer-slug/badges/badge-slug"
+"/systems/system-slug/issuers/issuer-slug/programs/program-slug/badges/badge-slug"
 ```
 
 In a node.js app, this request may appear as follows:
 
-```
+```js
 var jws = require('jws');
 
 //...
@@ -171,15 +171,15 @@ In this case the badge slug is `fiction-reader`.
 
 You can optionally supply an `archived` parameter to the badge retrieval requests (for endpoints returning multiple badges) - filtering to include/ not include archived badges:
 
-```
+```js
 //return only archived
-/systems/system-slug/badges?archived=true
+"/systems/system-slug/badges?archived=true"
 
 //return only unarchived
-/systems/system-slug/badges?archived=false
+"/systems/system-slug/badges?archived=false"
 
 //return all regardless of archived status
-/systems/system-slug/badges?archived=any
+"/systems/system-slug/badges?archived=any"
 ```
 
 _You will of course need to alter your path for Issuer and Program badges if necessary._
@@ -188,7 +188,7 @@ _You will of course need to alter your path for Issuer and Program badges if nec
 
 The method you use to make the request will depend on your own site. The following excerpt of a node app demonstrates:
 
-```
+```js
 var http = require("http");
 //...
 
@@ -205,7 +205,7 @@ This excerpt merely writes the data to standard output, but you can parse the JS
 
 BadgeKit API returns JSON data to your requests. The following example demonstrates a list of badges returned for a System:
 
-```
+```json
 {
 	"badges": 
 	[
@@ -349,7 +349,7 @@ For more about badge metadata, see the current [assertion specification](https:/
 
 Let's look at a more complete example of processing badges in a simple node.js app. Let's say our app's main script starts in the following standard way:
 
-```
+```js
 var express = require("express");
 var logfmt = require("logfmt");
 var app = express();
@@ -370,7 +370,7 @@ We will also accompany each badge with a link to view more details in a second p
 
 The following section will define what happens when the user visits the app home page:
 
-```
+```js
 //HOME PAGE
 app.get('/', function(req, res) {
 
@@ -383,7 +383,7 @@ app.get('/', function(req, res) {
 
 First inside this function, we can define the request data and sign it within our request options as we did in the above examples:
 
-```
+```js
 var claimData = {
 	header: {typ: 'JWT', alg: 'HS256'},
 	payload: {
@@ -405,7 +405,7 @@ var requestOptions = {
 
 Now, still inside the `app.get` function for the home page, we can carry out the request:
 
-```
+```js
 var apiRequest = http.request(requestOptions, function(apiResult) {
 
 	var response = [];
@@ -428,7 +428,7 @@ apiRequest.end();
 
 Inside the `data` function we push the received data to an array in case it doesn't arrive in one chunk. Inside the `end` function we can process the final data and write parts of it to HTML:
 
-```
+```js
 //prepare the page outline - add some CSS!
 var outputHTML="<html>"+
 	"<head>"+
@@ -469,7 +469,7 @@ This is what the result looks like with a little CSS added:
 
 Now let's create the page the badges link to. After the `app.get('/'` home page function, add another for the badge page:
 
-```
+```js
 //BADGE PAGE
 app.get('/badge', function(req, res) {
 //show the details for this badge
@@ -478,14 +478,14 @@ app.get('/badge', function(req, res) {
 
 Inside the function, get the badge slug, which we passed as a parameter from the badge listing above:
 
-```
+```js
 var slug=req.param("slug");
 var badgePath="/systems/badgekit/badges/"+slug;
 ```
 
 We build the path for the badge by adding the slug to the endpoint. Now we can use the same technique as above to create the claim data and request, with the path variable we just defined:
 
-```
+```js
 var claimData = {
 	header: {typ: 'JWT', alg: 'HS256'},
 	payload: {
@@ -507,7 +507,7 @@ var requestOptions = {
 
 Now we can make the request and include the same event functions as before (still inside the `badge` page section):
 
-```
+```js
 var apiRequest = http.request(requestOptions, function(apiResult) {
 	var response = [];
 	apiResult.setEncoding('utf8');
@@ -527,7 +527,7 @@ apiRequest.end();
 
 Inside the `on` function, create the page outline, process the data and write the output as before:
 
-```
+```js
 var outputHTML="<html>"+
 	"<head>"+
 	"<title>BADGE</title>"+
