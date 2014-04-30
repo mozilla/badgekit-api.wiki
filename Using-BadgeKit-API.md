@@ -33,7 +33,7 @@ We will also be using `express` - if you are starting a new node app to use with
 
 __The code in this guide can be used in a standard node.js setup - if you have a "Hello World" app after following the tutorial linked above, you can add your code to that:__
 
-```
+```js
 var express = require("express");
 var logfmt = require("logfmt");
 var app = express();
@@ -64,7 +64,7 @@ However you choose to organize your admin levels, each time you make a call to t
 
 To make the request and sign it in node, we create the following variables:
 
-```
+```js
 var http = require("http");
 var jws = require('jws');
 ```
@@ -73,7 +73,7 @@ var jws = require('jws');
 
 When we make a request, we will sign a set of data items representing authentication claims. You can see an overview of the claims on the [Authorization](https://github.com/mozilla/badgekit-api/blob/update-docs/docs/authorization.md) page and should configure them to suit your own system. The excerpt below demonstrates a structure you could use:
 
-```
+```js
 var claimData = {
 	header: {typ: 'JWT', alg: 'HS256'},
 		payload: {
@@ -92,15 +92,15 @@ We will sign the data and include the resulting token when we make the request.
 
 _If you want to retrieve badges for a particular issuer or program, append your path as follows:_
 
-```
+```js
 /* example above */
-/systems/:systemSlug/badges
+"/systems/:systemSlug/badges"
 
 /* example using particular issuer */
-/systems/:systemSlug/issuers/:issuerSlug/badges
+"/systems/:systemSlug/issuers/:issuerSlug/badges"
 
 /* example using particular program */
-/systems/:systemSlug/issuers/:issuerSlug/programs/:programSlug/badges
+"/systems/:systemSlug/issuers/:issuerSlug/programs/:programSlug/badges"
 ```
 
 Most of the API calls use this hierarchical structure.
@@ -115,7 +115,7 @@ Most of the API calls use this hierarchical structure.
 
 Now we can define the request data:
 
-```
+```js
 var requestOptions = {
 	host : 'your.badgekit.api.location.com', 
 	path : '/systems/badgekit/badges', 
@@ -130,7 +130,7 @@ Alter the `host` value to reflect the location of your BadgeKit API (_not includ
 
 With your claim data and request options prepared, you can make a call to your BadgeKit API. The following excerpt demonstrates:
 
-```
+```js
 var apiRequest = http.request(requestOptions, function(apiResult) {
 	apiResult.on('data', function(badgeData) {
 		//process badgeData
@@ -143,7 +143,7 @@ var apiRequest = http.request(requestOptions, function(apiResult) {
 
 You can now do what you want with the returned JSON data. The following example shows how you can write data to the page in an express app:
 
-```
+```js
 app.get('/', function(req, res) {
 	res.send("Badges: "+badgeData);
 });
@@ -153,7 +153,7 @@ You can use `JSON.parse(badgeData)` to parse the data and access the elements wi
 
 _You will also need to handle errors and tidy up following your request call:_
 
-```
+```js
 apiRequest.end();
 
 apiRequest.on('error', function(e) {
@@ -165,14 +165,14 @@ apiRequest.on('error', function(e) {
 
 When you retrieve the badge data, you will see the JSON structures your sites will be parsing. Badges are included in a `badges` array, and each badge has a series of data items associated with it. If you try altering your path to retrieve a specific badge you will see these details a little more clearly:
 
-```
+```js
 /* path */
-/systems/:systemSlug/badges/:badgeSlug
+"/systems/:systemSlug/badges/:badgeSlug"
 ```
 
 The following demonstrates the returned JSON structure for a single badge:
 
-```
+```json
 {
 	"badge": 
 	{
@@ -228,7 +228,7 @@ The following demonstrates the returned JSON structure for a single badge:
 
 You could then parse the data within the badge, for example writing the badge image into an HTML element:
 
-```
+```js
 res.send("badge: <img src='"+JSON.parse(badgeData).badge.imageUrl+"'/>");
 ```
 
