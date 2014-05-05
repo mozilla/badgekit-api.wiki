@@ -236,7 +236,14 @@ This is a simplistic example, but you can hopefully begin to see how you can use
 
 Check out the other BadgeKit API endpoints in the [docs](https://github.com/mozilla/badgekit-api/tree/master/docs).
 
-See also:
-* [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges)
+## BadgeKit Guide Task List
 
-__More guides on the way!__
+More API guides are on the way - these are next on the list:
+
+- [x] [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges)
+- [ ] Submitting Applications (with Evidence)
+- [ ] Receiving Notification via Webhooks (_includes configuring webhooks/ handling badge issued and application reviewed events_)
+- [ ] Retrieving Claim Codes
+- [ ] Retrieving Systems, Issuers, Claim Codes
+
+See issue [#72](https://github.com/mozilla/badgekit-api/issues/72) for updates on our progress with API guides.
