@@ -243,7 +243,7 @@ More API guides are on the way - these are next on the list:
 - [x] [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges)
 - [ ] Submitting Applications (with Evidence)
 - [ ] Receiving Notification via Webhooks (_includes configuring webhooks/ handling badge issued and application reviewed events_)
-- [ ] Retrieving Claim Codes
-- [ ] Retrieving Systems, Issuers, Claim Codes
+- [ ] Handling Claim Codes
+- [ ] Processing Systems, Issuers, Programs
 
 See issue [#72](https://github.com/mozilla/badgekit-api/issues/72) for updates on our progress with API guides.
