@@ -560,6 +560,6 @@ var outputHTML="<html>"+
 	res.send(outputHTML);
 ```
 
-The endpoint for a single badge returns the badge data under `badge` in the JSON, rather than the `badges` array the list of badges was returned in. This time we also loop through the badge criteria, writing them out as a list. We include a link to an `apply` page, which you could use to facilitate earner applications - __that's next on the list of guides coming soon!__
+The endpoint for a single badge returns the badge data under `badge` in the JSON, rather than the `badges` array the list of badges was returned in. This time we also loop through the badge criteria, writing them out as a list. We include a link to an `apply` page, which you could use to facilitate earner applications - see [Submitting Applications](https://github.com/mozilla/badgekit-api/wiki/Submitting-Applications) for an overview of how to do that.
 
 ![Badge Page](https://cloud.githubusercontent.com/assets/6666370/2835227/6c20aed8-cfe6-11e3-84ef-a7568940c71f.png)
