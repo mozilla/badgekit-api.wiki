@@ -241,7 +241,7 @@ Check out the other BadgeKit API endpoints in the [docs](https://github.com/mozi
 More API guides are on the way - these are next on the list:
 
 - [x] [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges)
-- [ ] Submitting Applications (with Evidence)
+- [x] [Submitting Applications (with Evidence)](https://github.com/mozilla/badgekit-api/wiki/Submitting-Applications)
 - [ ] Receiving Notification via Webhooks (_includes configuring webhooks/ handling badge issued and application reviewed events_)
 - [ ] Handling Claim Codes
 - [ ] Processing Systems, Issuers, Programs
