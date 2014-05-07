@@ -18,6 +18,7 @@ npm install http
 npm install jws
 npm install crypto
 npm install qs
+npm install body-parser
 ```
 
 Then you can require them in your app:
@@ -34,6 +35,9 @@ var jws = require('jws');
 var crypto = require("crypto");
 //qs
 var qs = require("qs");
+//body parser
+var bodyParser = require('body-parser');
+app.use(bodyParser.urlencoded());
 ```
 
 We will create and handle the `apply` page (linked to from badge listings in the Retrieving Badges guide) as follows:
