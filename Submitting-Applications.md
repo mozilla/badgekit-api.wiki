@@ -411,10 +411,6 @@ fs.readFile(req.files.pic.path, function (err, data) {
 
 How you handle uploading files will depend on your own site - the points to note in the above code relate to the structure of the `appData` JSON. Before we simply included a single item in the `evidence` array - this time we include three, one for a text string, one for the image we let the earner upload and one for a link. The image item includes the URL and a text string to accompany it. The `mediaType` field indicates the type in each case.
 
-In the BadgeKit Web app, multiple evidence items are listed for each application:
-
-![Application Evidence List](https://cloud.githubusercontent.com/assets/6666370/2905740/36a0dbb6-d608-11e3-8289-0412407fa250.png)
-
 ## Reviewing Applications
 
 If you are using the BadgeKit Web app, any users with permissions for the system, issuer or program your new applications relate to will be able to see them in the _Applications_ > _Pending_ section:
@@ -424,6 +420,10 @@ If you are using the BadgeKit Web app, any users with permissions for the system
 When the application reviewer browses the application to assess it, they can see the submitted evidence:
 
 ![Submitted Application](https://cloud.githubusercontent.com/assets/6666370/2891754/f6890152-d535-11e3-9289-1980ec4dcc92.png)
+
+Multiple evidence items can be listed for each application:
+
+![Application Evidence List](https://cloud.githubusercontent.com/assets/6666370/2905740/36a0dbb6-d608-11e3-8289-0412407fa250.png)
 
 The pending applications will be listed for each badge in BadgeKit until they are processed:
 
