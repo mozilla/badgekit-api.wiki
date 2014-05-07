@@ -348,6 +348,73 @@ postRequest.end();
 
 At this point you should be able to run your app and submit an application. You should see the response data written to your console. You may also wish to check your API database - submitted applications will be represented by new entries in the `applications` and `evidence` tables. Each application will include the badge ID, the earner email and the system ID (as well as issuer and program IDs if you are using them). BadgeKit will generate an ID and slug for each application, with each entry in the `evidence` table listing the ID for the `application` it relates to. The `reflection` field in the `evidence` table will include whatever the earner entered into the form text-area.
 
+#### Additional Evidence
+
+You can submit multiple items of evidence along with an application. Each item of evidence may be a link, an image or a piece of text as in the above example. If you want your earners to be able to submit images, your own site can include an upload facility, then you can include the URL for the uploaded image in your API post.
+
+The following extended excerpt from the node example above shows some additional form fields:
+
+```html
+<form action='/sendApp' method='post' enctype='multipart/form-data'>
+<input type='hidden' name='slug' value='"+slug+"'/>
+Evidence:<br/><textarea rows='5' cols='50' name='evidence' required></textarea><br/>
+Email:<br/><input type='email' name='email' required/><br/>
+Image:<br/><input type='file' accept='image/*' name='pic' required/><br/>
+Image description:<br/><textarea rows='5' cols='50' name='desc' required></textarea><br/>
+Link:<br/><input type='url' name='link' required/><br/>
+<input type='submit' value='Apply'/>
+</form>
+```
+
+Here is the form in the page:
+
+![Application Form Extended](https://cloud.githubusercontent.com/assets/6666370/2905722/f470ab22-d607-11e3-8db2-c70f69e264f9.png)
+
+Then in your post function, you can read the uploaded file using a method of your choice. If you're using Heroku you can [upload files to AWS](https://devcenter.heroku.com/articles/s3). The following shows a simplified approach using `fs` and a middleware resource of your choice to handle multipart form data:
+
+```js
+fs.readFile(req.files.pic.path, function (err, data) {
+	var fileName = req.files.pic.name;
+	var imagePath = __dirname+"/uploads/"+fileName;
+	fs.writeFile(imagePath, data, function (err) {
+		if(err)
+    		res.send("Whoops!");
+		else{
+			//get image address
+			var imgLink="http://yoursite.com"+imagePath;//amend to suit your site
+			fs.unlink(req.files.pic.path);//delete temp file
+
+			var applicationPath = "/systems/badgekit/badges/"+req.body.slug+"/applications";
+			//build data to post
+			var appData = qs.stringify({
+				badge: req.body.slug, 
+				learner: req.body.email, 
+				evidence: [
+					{ 
+						reflection: req.body.evidence 
+					}, 
+					{ 
+						mediaType: "image", 
+						reflection: req.body.desc, 
+						url: imgLink
+					}, 
+					{
+						mediaType: "link",
+						url: req.body.link
+					}]
+				});
+				//build claim data, request options and call http.request...
+		}
+	});
+});
+```
+
+How you handle uploading files will depend on your own site - the points to note in the above code relate to the structure of the `appData` JSON. Before we simply included a single item in the `evidence` array - this time we include three, one for a text string, one for the image we let the earner upload and one for a link. The image item includes the URL and a text string to accompany it. The `mediaType` field indicates the type in each case.
+
+In the BadgeKit Web app, multiple evidence items are listed for each application:
+
+![Application Evidence List](https://cloud.githubusercontent.com/assets/6666370/2905740/36a0dbb6-d608-11e3-8289-0412407fa250.png)
+
 ## Reviewing Applications
 
 If you are using the BadgeKit Web app, any users with permissions for the system, issuer or program your new applications relate to will be able to see them in the _Applications_ > _Pending_ section:
