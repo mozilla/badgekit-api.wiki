@@ -1,6 +1,6 @@
 You can use the BadgeKit API to implement badging processes in your own sites and applications. Whether you're using the BadgeKit Web app or your own admin interface, you can use the BadgeKit API endpoints to interact with badge data and receive notification of events by configuring your own webhooks. This guide will begin to show you how you can utilize the BadgeKit API in your own sites.
 
-__We will be continuously adding guidelines on using the API to carry out specific processes using your chosen technologies - watch this space!__
+__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
 
 ## Before you start
 
@@ -17,7 +17,7 @@ If you look at the [BadgeKit Web app dependencies](https://github.com/mozilla/op
 
 ## Preparation
 
-Let's work through a simple example that will demonstrate how you access the API endpoints. _To start with we will use node.js examples, but we will be adding examples of using other technologies soon._
+Let's work through a simple example that will demonstrate how you access the API endpoints. _Although the initial code examples are in node.js, you should be able to see how the key processes work regardless of the technology you're using._
 
 For an overview of the available endpoints in BadgeKit API, see the project [docs](https://github.com/mozilla/badgekit-api/tree/master/docs).
 
