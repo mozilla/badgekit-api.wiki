@@ -1,5 +1,7 @@
 In this guide we will work through the process of submitting an earner application for a badge with BadgeKit API. You may first want to use the guide to [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges), in which we list all available badges in a simple node.js app, letting users click through to a more detailed page on each individual badge. In that guide, we added a button linking to an `apply` page for each badge - you can use that as the basis for what we do here.
 
+__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
+
 ## Badge Applications
 
 When an earner applies for a badge, depending on the badge, they may be required to include evidence supporting their application. They must also submit an email address to be associated with the badge if they are awarded it. If you're using the BadgeKit Web app in conjunction with the API, you will be able to view pending badge applications in there, accessing evidence submitted by applicants and submitting application reviews, which can include feedback to send to the earner.
