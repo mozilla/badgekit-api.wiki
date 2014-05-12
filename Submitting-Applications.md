@@ -39,7 +39,7 @@ var crypto = require("crypto");
 var qs = require("qs");
 //body parser
 var bodyParser = require('body-parser');
-app.use(bodyParser.urlencoded());
+app.use(bodyParser.json());
 ```
 
 We will create and handle the `apply` page (linked to from badge listings in the Retrieving Badges guide) as follows:
