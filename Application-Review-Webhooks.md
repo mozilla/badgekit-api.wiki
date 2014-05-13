@@ -6,9 +6,9 @@ __The initial API guides will use node.js examples to demonstrate the key proces
 
 You can allow people to earn the badges you publish via BadgeKit in various ways, one of which involves applications. With this approach, as an issuer, you can list available badges on your site, allowing potential earners to submit applications, supplying supporting evidence. If you're using the BadgeKit Web app, submitted applications will appear in the _Applications > Pending_ section. 
 
-When a reviewer assesses a pending application and submits their review, your site can receive notification of this event. This allows you to communicate with the earner, informing them whether or not their application was successful and optionally forwarding feedback from the reviewer. You can deliver information via your site or via email to meet the requirements of your own community.
+When a reviewer assesses a pending application and submits their review, your site can receive notification of this event. This allows you to communicate with the earner, informing them whether or not their application was successful and optionally forwarding feedback from the reviewer. You can configure how you deliver the information (i.e. via your site or via email) to suit your own community.
 
-__Note that when an application is reviewed as meeting the criteria for a badge, in which case the application status is `approved`, this does not mean that the badge is automatically issued to the earner.__ Instead, your site must create a badge instance following a successful review - optionally after offering the badge to the earner and awaiting their confirmation. This allows you to manage cases where permissions may be required for younger earners. When you do use the API endpoints to create the badge instance, you can receive another notification at your webhook URL. At this point you can follow up with the earner, for example offering them the opportunity to push their new badge to a backpack.
+__Note that when an application is assessed as meeting the criteria for a badge, in which case the application status is `approved`, this does not mean that the badge is automatically issued to the earner.__ Instead, your site must create a badge instance following a successful review - optionally after offering the badge to the earner and awaiting their confirmation. This allows you to manage cases where permissions may be required for younger earners. When you do use the API endpoints to create the badge instance, you can receive another notification at your webhook URL. At this point you can follow up with the earner, for example offering to push their new badge to a backpack.
 
 The following represents a typical flow for this process:
 
@@ -52,7 +52,7 @@ app.post('/hook', function(req, res) {
 });
 ```
 
-The code inside the function will be what we want to execute when the webhook data is sent from the API. We will verify the data before we process it. To that end we begin inside the function by retrieving the authorization header and verifying it:
+The code inside the function will execute when the webhook data is received from the API. We will authenticate the data before we process it, so we begin inside the function by retrieving the authorization header and verifying it:
 
 ```js
 var token = req.headers.authorization;
@@ -65,9 +65,9 @@ else{
 }
 ```
 
-The remainder of the code will be placed in the `else` block, so that we don't process the data unless the authorization token is verified using the secret we set in the webhook database table entry. See the [Authorization doc](https://github.com/mozilla/badgekit-api/blob/update-docs/docs/authorization.md) for more details.
+The API sends an authorization token in the header, so we check it using the secret we set in the webhook database table. The remainder of the code will be placed in the `else` block, so that we don't process the data unless verification is successful. See the [Authorization doc](https://github.com/mozilla/badgekit-api/blob/update-docs/docs/authorization.md) for more details.
 
-Inside the `else` block, we can carry out another verification check:
+Inside the `else` block, we can carry out another verification check, this time on the body data received:
 
 ```js
 var decodedToken;
@@ -84,11 +84,11 @@ try {
 }
 ```
 
-This time we check the hash of the received body against the hash sent along with it - we will only proceed to communicate with the earner if this verification is successful as well. The rest of the code will be placed in this new `else` block.
+Here we check the hash of the received body against the hash sent along with it in the authorization header token - this way we know the data received is what the API sent. We will only proceed to communicate with the earner if this verification is also successful, so the rest of the code will be placed in this new `else` block.
 
 ## Processing the Data
 
-Now that we've verified the data, we can go ahead and find out what's in there. The API will send data to the webhook URL when various events occur, but in this case we're only interested in the `review` event - this occurs when a review is submitted to the API (either via the BadgeKit Web app or another method). 
+Now that we've verified the data, we can go ahead and find out what's in there. The API will send data to the webhook URL when various actions occur, but in this case we're only interested in the `review` event - this occurs when a review is submitted to the API (either via the BadgeKit Web app or another method). We can find out what action has caused the webhook to execute by checking the `action` field in the data.
 
 We will use a switch statement in the code example as you may later add support for the other webhook notifications. We are going to build a text string to include as the body of an email we will send to the earner, so we start it as an empty string. The data sent to the hook from the API includes many items you may wish to retrieve - the following demonstrates a relatively simple case.
 
@@ -99,18 +99,22 @@ switch(action) {
 	//review event
 	case 'review':
 		//build badge name into email
-		info+="<p>Your application for the following badge was reviewed: <strong>"+req.body.application.badge.name+"</strong></p>";
-		//could include more info from the application
+		info+="<p>Your application for the following badge was reviewed:"+ 
+			"<strong>"+req.body.application.badge.name+"</strong></p>";
 
 		//respond differently if approved or not
 		if(req.body.approved){ 
 			info+="<p>Great news - your application was approved!</p>";
-			//include link to accept the badge - alter for your url, including badge slug
-			info+="<p><a href='http://issuersite.com/accept?badge="+req.body.application.badge.slug+"'>Accept your badge</a></p>";
-			//could include more data from the badge
+			//include link to accept the badge
+			// - alter for your url, including badge slug
+			info+="<p><a href="+
+				"'http://issuersite.com/accept?badge="+
+				req.body.application.badge.slug+
+				"'>Accept your badge</a></p>";
 		}
 		else{
-			info+="<p>Unfortunately your application was unsuccessful this time. You can re-apply for the badge any time though!</p>";
+			info+="<p>Unfortunately your application was unsuccessful this time. "+
+				"You can re-apply for the badge any time though!</p>";
 		}
 		//review includes multiple feedback and comment items
 		info+="<p>The reviewer included feedback for you:</p>";
@@ -122,7 +126,7 @@ switch(action) {
 		var r;
 		for(r=0; r<reviewItems.length; r++){
 			info+="<li><em>"+reviewItems[r].comment+"</em></li>";
-			//could also include whether each review was satisfied
+			//can also include whether each criteria item was satisfied
 		}
 		info+="</ul>";
 		info+="<p><strong><em>Thanks for applying!</em></strong></p>";
@@ -140,27 +144,27 @@ As you will see if you look at the API repo code [reviews](https://github.com/mo
 	"application": 
 	{
 		"id": 123,
-		"slug": "abcdefghijklm",
+		"slug": "abcdefg1234567",
 		"learner": "earner@adomain.com",
-		"created": "2014-05-12T14:59:36.000Z",
+		"created": "2014-05-12T15:13:07.000Z",
 		"assignedTo": null,
 		"assignedExpiration": null,
 		"badge": 
 		{
-			"id": 11,
-			"slug": "civics-participation",
-			"name": "Civics Participation",
-			"strapline": "Successful completion of English instruction and other skills for state citizenship. Validation of work toward applying for US citizenship.",
-			"earnerDescription": "As a Georgia State Civics Participation badge earner you indicate to the world your commitment to becoming a participating member of the great state of Georgia. This badge also contributes toward the completion of the requirements for US citizenship.",
-			"consumerDescription": "The Georgia State Civics Participation demonstrates successful completion of English instruction and other required skills for state citizenship. It indicates completion of high school or high school training equivalency. The Civic participation badge indicates the earner has plans to continue their education at a variety of levels at Georgia Technical College. This badge acts as validation of work toward applying for US citizenship.",
-			"issuerUrl": "statecivics.com",
+			"id": 61,
+			"slug": "mozilla-webmaker-basic-digital-mentor",
+			"name": "Mozilla Webmaker Basic Digital Mentor",
+			"strapline": "A commitment to exploring, encouraging and shepherding the development of digital expertise in the Mozilla Webmaker community and beyond.",
+			"earnerDescription": "This badge acknowledges your commitment to exploring, encouraging, and shepherding community members inthe development of digital expertise in the Webmaker community. You earn this badge by working with the Mozilla Webmaker Team during 2014.",
+			"consumerDescription": "Webmaking is an essential component to the sustainability of the worldwide web. This badge represents a personal commitment to exploring, encouraging, and shepherding community members in the development of digital expertise in the Mozilla Webmaker community. It involves any of the following activities: creating a teaching resource; hosting a webmaker event; or making and sharing through the Teach the Web online community. This badge is issued by the Mozilla Webmaker Team during 2014.",
+			"issuerUrl": "www.webmaker.org",
 			"rubricUrl": "",
 			"timeValue": 0,
 			"timeUnits": "minutes",
 			"limit": 0,
 			"unique": 0,
-			"created": "2014-05-05T14:06:35.000Z",
-			"imageUrl": "http://badgesite.com/images/badge/123",
+			"created": "2014-05-05T14:17:46.000Z",
+			"imageUrl": "http://issuersite.com/images/badge/123",
 			"type": "",
 			"archived": false,
 			"system": 
@@ -173,36 +177,68 @@ As you will see if you look at the API repo code [reviews](https://github.com/mo
 				"imageUrl": null
 			},
 
-			"criteriaUrl": "http://issuersite.com/system/badgekit/badge/civics-participation/criteria",
+			"criteriaUrl": "http://issuersite.com/system/badgekit/badge/mozilla-webmaker-basic-digital-mentor/criteria",
 			"criteria": 
 			[
 				{
-					"id": 21,
-					"description": "The Georgia State Civics Participation badge demonstrates the earner has met Georgia's state requirements for English instruction and additional skills for state citizenship. The earner has taken classes in English instruction as well as additional training in job readiness. It indicates completion of high school or high school training equivalency. The Civic participation badge is one step in the pathway to continued education at a variety of levels at Georgia Technical College. This badge can act as validation of work completed toward applying for US citizenship.",
-					"required": 0,
+					"id": 221,
+					"description": "This badge demonstrates the earner has met Mozilla's stringent requirements for Basic Digital Mentor. This badge represents commitment to exploring, encouraging, and shepherding community members in developing digital expertise. It acknowledges the combined community building aspects of teaching and learning. Webmaker Mentors are an essential aspect to Mozilla's mission of making the web.",
+					"required": 1,
+					"note": ""
+				},
+
+				{
+					"id": 231,
+					"description": "The Basic Digital Mentor has taken one of our training courses and effectively completed one of the following requirements. Create a teaching resource. Create a hackable teaching kit using one of our handy templates. Submit your kit, activity, teaching guide or other teaching resource to help others teach the web or digital literacy to webmaker.org. Host a Webmaker event. Organize a hack jam, learning party or classroom event. Then document and share outcomes with the community. Our handy event guides make it easy. Make and share through the Teach the Web online community. Connect and learn other mentors around the world through remixing, making and discussion.",
+					"required": 1,
+					"note": ""
+				},
+
+				{
+					"id": 241,
+					"description": "This badge is issued by the Mozilla Webmaker Team during 2014. Mozilla Webmaker helps people teach digital and web literacy, learn new coding skills and make amazing things using digital tools.",
+					"required": 1,
 					"note": ""
 				}
 			],
 
-			"categories": [ ]
+			"categories": 
+			[
+				
+			]
 		},
 
 		"processed": null,
-		"evidence": [ ]
+		"evidence": 
+		[
+			
+		]
 	},
 
 	"review": 
 	{
 		"id": 456,
-		"slug": "mnopqrstuvwxyz",
+		"slug": "1234567abcdefg",
 		"author": "reviewer@adomain.com",
-		"comment": "Well done.\n\nBrilliant.\n\nSome things great.\n\nSome things not great.\n\n",
+		"comment": "Fantastic job on your application.\n\nBest. Application. Ever.\n\nEverything incredible.\n\n\n\n",
 		"reviewItems": 
 		[
 			{
-				"criterionId": 21,
+				"criterionId": 221,
+				"satisfied": 1,
+				"comment": "Exactly right."
+			},
+
+			{
+				"criterionId": 231,
 				"satisfied": 1,
 				"comment": "Perfect."
+			},
+
+			{
+				"criterionId": 241,
+				"satisfied": 1,
+				"comment": "Amazing."
 			}
 		]
 	},
@@ -229,7 +265,7 @@ mail({
 });
 ```
 
-The code builds the earner email from the data received, sending the email to that address. You can configure how much information you want to include in the email and how much you want to keep on your own site.
+The code retrieves the earner email from the review data received, sending the email to the address associated with the badge application. You can of course configure how much information you want to include in the email and how much you want to keep on your own site.
 
 ## BadgeKit Web App
 
@@ -238,9 +274,9 @@ If you're using the BadgeKit Web app, you can see how the data items within an a
 ![Criteria Data in a Review](https://cloud.githubusercontent.com/assets/6666370/2950788/c01d60ac-da1e-11e3-9bb3-6904b96a7f99.png)
 ![Finish Section in a Review](https://cloud.githubusercontent.com/assets/6666370/2950802/f870b49a-da1e-11e3-874a-ffc20ab13f14.png)
 
-Both of these are included in the `review` object sent to the webhook. The _Criteria_ section data is included in `reviewItems` and the feedback in the _Finish_ section is included in the `comment` field. Here is the simple email the code above produces:
+The data in both of these sections is included in the `review` object sent to the webhook. The _Criteria_ section data is included in `reviewItems` and the feedback in the _Finish_ section is included in the `comment` field. Here is the simple email the sample code above produces:
 
-![Review Email](https://cloud.githubusercontent.com/assets/6666370/2950858/89e584dc-da1f-11e3-8725-ba64059869ae.png)
+![Review Email](https://cloud.githubusercontent.com/assets/6666370/2956613/00e7bf5a-da93-11e3-8665-dbd817fd91b6.png)
 
 ## Next Steps
 
