@@ -111,6 +111,7 @@ switch(action) {
 				"'http://issuersite.com/accept?badge="+
 				req.body.application.badge.slug+
 				"&earner="+req.body.application.learner+
+				"&application="+req.body.application.slug+
 				"'>Accept your badge</a></p>";
 		}
 		else{
