@@ -453,7 +453,7 @@ Note that if a reviewer approves a badge application, this does not meant that t
 
 * assessor submits application review
  * _via BadgeKit app or issuer's own badge admin_
-* issuer site receives notification via webhook
+* issuer site receives notification via webhook*
 * issuer communicates with earner
  * _providing feedback and offering badge if application was successful_
 * earner accepts (or not) badge via issuer site
@@ -461,5 +461,7 @@ Note that if a reviewer approves a badge application, this does not meant that t
 * issuer site receives notification of badge issue via webhook
 * issuer site can again communicate with earner
  * _e.g. offering to push new badge to backpack_
+
+*See [Application Review Webhooks](https://github.com/mozilla/badgekit-api/wiki/Application-Review-Webhooks) for an overview of receiving the webhook data when an application review is submitted to BadgeKit.
 
 __Guides to the remaining processes are on their way!__
