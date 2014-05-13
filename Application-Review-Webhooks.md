@@ -106,10 +106,11 @@ switch(action) {
 		if(req.body.approved){ 
 			info+="<p>Great news - your application was approved!</p>";
 			//include link to accept the badge
-			// - alter for your url, including badge slug
+			// - alter for your url
 			info+="<p><a href="+
 				"'http://issuersite.com/accept?badge="+
 				req.body.application.badge.slug+
+				"&earner="+req.body.application.learner+
 				"'>Accept your badge</a></p>";
 		}
 		else{
@@ -248,7 +249,7 @@ As you will see if you look at the API repo code [reviews](https://github.com/mo
 ```
 
 
-You can choose whichever data items you need to proceed with the earner's application. In the sample code above, we include the badge slug in a URL the earner will be able to click on in the email. When this happens you could create a badge instance through the API, at which point another webhook notification will be sent.
+You can choose whichever data items you need to proceed with the earner's application. In the sample code above, we include the badge slug plus earner email in a URL the earner will be able to click on in the email. When this happens you could create a badge instance through the API, at which point another webhook notification will be sent.
 
 ## Communicating with the Earner
 
