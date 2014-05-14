@@ -1,0 +1,377 @@
+In this guide we will work through the process of actually issuing a badge via BadgeKit API. As you will have seen if you followed the [Application Review Webhooks](https://github.com/mozilla/badgekit-api/wiki/Application-Review-Webhooks) guide, a notification is sent to a URL of your choice when an application is reviewed in BadgeKit. At this point you can communicate with the earner, offering them the badge if their application was successful. The code in this document will show how you can build on what we did in the application review webhook code to actually award the badge when the user chooses to accept it.
+
+__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
+
+## Badge Issuing Flow
+
+BadgeKit API is designed to let you choose an issuing flow that suits your own community of earners. The following is a typical overview, although you may not need to implement all of these stages in your own organization:
+
+* earner applies for badge
+* badge application is reviewed
+* review data is sent to webhook URL
+* webhook emails earner, offering badge if application was a success
+* earner chooses to accept the badge via the issuer site*
+* issuer site:
+ * creates a badge instance*
+ * marks the application as processed*
+ * communicates with the earner*
+   * for example offering to push their new badge to a backpack.
+
+*In this guide we will demonstrate these parts of the process.
+
+## Webhook Configuration
+
+If you have not done so already, you need to configure a webhook for your BadgeKit instance by inserting a record in the API `webhooks` table. Include the address at which you plan on processing the webhook notification, a secret to carry out authentication and the ID for the system the webhook is associated with. See the following example:
+
+```sql
+INSERT INTO 'webhooks' ('id', 'url', 'secret', 'systemId') VALUES (null, 'http://issuersite.com/hook', 'asecret', 1);
+```
+
+If you followed the application review webhook guide, you will be able to build what we do in this guide into your existing code.
+
+## Accepting Badges
+
+When a badge application review assesses an earner as having met the criteria to earn a badge, BadgeKit classifies the application as `approved`. At this point in the review webhook code, we offered the earner the badge by including a link in their email message - you can opt to carry this out any way you prefer, for example within your own site. The link we included in the email had the following structure:
+
+```bash
+http://issuersite.com/accept?badge=a-great-badge&earner=anearner@adomain.com&application=1a2b3c4d5e6f7g8h9i0j
+```
+
+For simplicity, we will process the data in the node app by retrieving the URL parameters in the `accept` function of our node app. We need the badge slug, earner email and application slug. With the badge slug and earner email, we can create a badge instance to represent the specific badge awarded to the earner. With the application slug, we will mark the earner's application for the badge as processed. This will stop the application from appearing in the _Applications_ > _Pending_ list in the BadgeKit Web app if you are using it.
+
+Creating the badge instance and marking the application as processed both involve BadgeKit API endpoints.
+
+## Creating a Badge Instance
+
+Let's start by creating a badge instance when the earner has chosen to accept the badge. In our node app, we represent the URL included in the earner's email message as follows:
+
+```js
+app.get('/accept', function(req, res) {
+//issue the badge
+});
+```
+
+Inside this function, first retrieve the parameters we included in the URL:
+
+```js
+var badgeSlug=req.param("badge");
+var earner=req.param("earner");
+var application=req.param("application");
+```
+
+The endpoints for creating a badge instance are as follows:
+
+```bash
+POST /systems/system-slug/badges/badge-slug/instances
+POST /systems/system-slug/issuers/issuer-slug/badges/badge-slug/instances
+POST /systems/system-slug/issuers/issuer-slug/programs/program-slug/badges/badge-slug/instances
+```
+
+In the sample code, the badge simply belongs to a system, so we can define the path as follows:
+
+```js
+var awardPath = "/systems/badgekit/badges/"+badgeSlug+"/instances";
+```
+
+This would apply where the system slug is `badgekit`.
+
+BadgeKit API will deduce the badge details from the endpoint path, so the only data item we need to pass to create a badge instance is the earner email:
+
+```js
+var awardData = qs.stringify({
+	email: earner 
+});
+```
+
+### Making a Request
+
+We can prepare the request data to call on the API as follows:
+
+```js
+var claimData = {
+	header: {typ: 'JWT', alg: 'HS256'},
+	payload: {
+		key: 'master',
+		exp: Date.now() + (1000 * 60),
+		method: 'POST',
+		path: awardPath,
+		body: {
+			alg: "SHA256",
+			hash: crypto.createHash('SHA256').update(awardData).digest('hex')
+		}
+	},
+	secret: 'yoursecret'
+};
+
+var requestOptions = {
+	host : 'yourapilocation.com', 
+	path : awardPath, 
+	method : 'POST', 
+	headers: { 'Authorization': 'JWT token="' + jws.sign(claimData) + '"',
+		'Content-Type': 'application/x-www-form-urlencoded',
+		'Content-Length': Buffer.byteLength(awardData)
+	}
+};
+```
+
+As usual, your path and method must match in these or authentication will fail. Include your own API location and secret. When you attempt to create a badge instance, the response data will have the following structure:
+
+```json
+{
+	"status": "created",
+	"instance": 
+	{
+		"slug": "abcdefghijk1234567890",
+		"email": "anearner@adomain.com",
+		"expires": null,
+		"issuedOn": "2014-05-13T16:29:13.911Z",
+		"assertionUrl": "http://issuersite.com/public/assertions/abcdefghijk1234567890"
+	}
+}
+```
+
+You can therefore detect success by checking the `status` field for `created`. You can make the post request as follows:
+
+```js
+var postRequest = http.request(requestOptions, function(acceptResponse) {
+	var response = [];
+	acceptResponse.setEncoding('utf8');
+
+	acceptResponse.on('data', function (responseData) {					
+		response.push(responseData);
+	});
+
+	acceptResponse.on('end', function(){
+		var awardData=JSON.parse(response.join('')); 
+		console.log('accept response: ' + response.join(''));//output all at once
+		if(awardData.status==="created"){ //status created
+			res.send("<html>"+
+				"<head>"+
+				"<title>Badge Accepted</title>"+
+				"<style type='text/css'>"+
+				"//add some css"+
+				"</style>"+
+				"</head>"+
+				"<body>"+
+				"<h1>You've accepted your badge!</h1>"+
+				"<p>Thanks! We'll be in touch.</p>"+
+				"</body>"+
+				"</html>"
+			);
+			//mark application as processed
+			processApplication(badgeSlug, application);//we will add this next
+		}
+		else {
+			res.send("Whoops! Something went wrong with your badge.");
+		}
+	});
+});
+
+postRequest.on('error', function(e) {
+	console.error(e);
+});
+// post the data
+postRequest.write(awardData);
+postRequest.end();
+```
+
+We check the `status` is `created` and output a confirmation to the user - here is the simple page with a little CSS added:
+
+![Badge Accepted](https://cloud.githubusercontent.com/assets/6666370/2976937/9b2e1574-dba5-11e3-8c2e-c47738b6093a.png)
+
+### Processing the Application
+
+When a badge instance is created, you can then mark the application in the API database as processed. If you use the BadgeKit Web app, you will notice that pending applications persist even after review - applications continue to appear until they are marked as processed. Notice that in the above code we included the following line:
+
+```js
+processApplication(badgeSlug, application);
+```
+
+Let's add this method next:
+
+```js
+function processApplication(bdgSlug, appSlug){
+//process application
+}
+```
+
+We pass the badge and application slug, so inside the function we can build these into the path:
+
+```js
+var processPath = "/systems/badgekit/badges/"+bdgSlug+"/applications/"+appSlug;
+```
+
+The endpoint for updating an application is as follows:
+
+```bash
+PUT /systems/system-slug/badges/badge-slug/applications/application-slug
+PUT /systems/system-slug/issuers/issuer-slug/badges/badge-slug/applications/application-slug
+PUT /systems/system-slug/issuers/issuer-slug/programs/program-slug/badges/badge-slug/applications/application-slug
+```
+
+All we need to pass as data to this endpoint is a `processed` field, which will be a date:
+
+```js
+var proc = new Date();
+var processData = qs.stringify({
+	processed: proc 
+});
+```
+
+Now we can prepare the request data as before:
+
+```js
+var claimData = {
+	header: {typ: 'JWT', alg: 'HS256'},
+	payload: {
+		key: 'master',
+		exp: Date.now() + (1000 * 60),
+		method: 'PUT',
+		path: processPath,
+		body: {
+			alg: "SHA256",
+			hash: crypto.createHash('SHA256').update(processData).digest('hex')
+		}
+	},
+	secret: 'yoursecret'
+};
+
+var requestOptions = {
+	host : 'yourapilocation.com', 
+	path : processPath, 
+	method : 'PUT', 
+	headers: { 'Authorization': 'JWT token="' + jws.sign(claimData) + '"',
+		'Content-Type': 'application/x-www-form-urlencoded',
+		'Content-Length': Buffer.byteLength(processData)
+	}
+};
+```
+
+This time it is a put request as we are updating the data for an existing application. Now we can make the request:
+
+```js
+var putRequest = http.request(requestOptions, function(processResponse) {
+	var response = [];
+	processResponse.setEncoding('utf8');
+
+	processResponse.on('data', function (responseData) {					
+		response.push(responseData);
+	});
+
+	processResponse.on('end', function(){
+		console.log("process response: "+response.join(''));
+	});
+});
+
+putRequest.on('error', function(e) {
+	console.error(e);
+});
+// post the data
+putRequest.write(processData);
+putRequest.end();
+```
+
+We simply write the result to the console - in your own site you may wish to carry out additional steps. The response has the following structure:
+
+```json
+{
+	"status": "updated",
+	"application": 
+	{
+		"id": 11,
+		"slug": "abcdefghijk1234567890",
+		"learner": "anearner@adomain.com",
+		"created": "2014-05-14T19:11:19.000Z",
+		"assignedTo": null,
+		"assignedExpiration": null,
+		"badge": 
+		{
+			"id": 11,
+			"slug": "dowell-and-co-new-group-leader",
+			"name": "DoWell and Co New Group Leader",
+			"strapline": "The Group Leader badge acknowledges dynamic, effective leadership amongst peers in the realm of program facilitation.",
+			"earnerDescription": "The Group Leader badge communicates that you are a leader amongst your peers. With it you demonstrate that you have effectively performed at least four of the following skills at DoWell and Co - communication, delegation, organization, responsibility & ownership, and passionate commitment.",
+			"consumerDescription": "The DoWell & Co Group Leadership badge communicates important leadership values that we hold dear at DoWell & Co. Values that will serve an earner throughout their life. This badge represents breadth and depth of commitment to at least four of the five necessary leadership skills: communication, delegation, organization, responsibility & ownership, and passionate commitment. Along with the other DoWell & Co badges, particularly Group Management and Time Management, the earning of this badge acknowledges exemplary achievement of the highest sort at DoWell & Co for groups of 7-12 members.",
+			"issuerUrl": "dowellandco.co",
+			"rubricUrl": "",
+			"timeValue": 0,
+			"timeUnits": "minutes",
+			"limit": 0,
+			"unique": 0,
+			"created": "2014-05-14T17:34:16.000Z",
+			"imageUrl": "http://issuersite.com/images/badge/251",
+			"type": "",
+			"archived": false,
+			"system": 
+			{
+				"id": 1,
+				"slug": "badgekit",
+				"url": "http://systemsite.com",
+				"name": "Best System",
+				"email": null,
+				"imageUrl": null,
+				"issuers": 
+				[
+					
+				]
+			},
+
+			"criteriaUrl": "http://issuersite.com/system/badgekit/badge/dowell-and-co-new-group-leader/criteria",
+			"criteria": 
+			[
+				{
+					"id": 31,
+					"description": "The Group Leader badge recognizes achievement in the realm of program facilitation. It acknowledges dynamic, effective interaction with peers in the completion of a group project. Group Leaders possess some form of at least four of the following five skills: superior communication skills, effective delegation skills, advanced organization skills, personal responsibility & ownership skills, passionate commitment.",
+					"required": 1,
+					"note": ""
+				},
+
+				{
+					"id": 41,
+					"description": "This badge illustrates expertise in reaching goals involving complex collaborative environments of groups ranging in size between 7 and 12 members.",
+					"required": 0,
+					"note": ""
+				}
+			],
+
+			"categories": 
+			[
+				
+			],
+
+			"tags": 
+			[
+				
+			]
+		},
+
+		"processed": "2014-05-14T19:11:53.000Z",
+		"evidence": 
+		[
+			{
+				"url": null,
+				"mediaType": null,
+				"reflection": "I lead people and stuff."
+			},
+
+			{
+				"url": "http://mysites.com/app/uploads/picture.png",
+				"mediaType": "image",
+				"reflection": "picture"
+			},
+
+			{
+				"url": "http://site.com/myevidence.html",
+				"mediaType": "link",
+				"reflection": null
+			}
+		]
+	}
+}
+```
+
+As you can see, the `status` is `updated` and the `processed` field has a date in it.
+
+## Award Hook
+
+When you create a badge instance as we do above, another notification is sent to the webhook. You can configure your webhook code to again follow up with the earner when this occurs - that will be the subject for the next guide!
