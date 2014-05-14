@@ -95,9 +95,12 @@ We will use a switch statement in the code example as you may later add support 
 ```js
 var action = req.body.action;
 var info="";
+var emailTo="";
 switch(action) {
 	//review event
 	case 'review':
+		//earner email
+		emailTo=req.body.application.learner;
 		//build badge name into email
 		info+="<p>Your application for the following badge was reviewed:"+ 
 			"<strong>"+req.body.application.badge.name+"</strong></p>";
@@ -260,7 +263,7 @@ You can send an email or communicate with the earner using a method of your choi
 var mail = require("nodemailer").mail;
 mail({
 	from: "Badge Issuer <badges@issuer.com>", //your email
-	to: req.body.application.learner,
+	to: emailTo,
 	subject: "Badge", //your subject
 	generateTextFromHTML: true,
 	html: info
