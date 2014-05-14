@@ -14,14 +14,14 @@ The following represents a typical flow for this process:
 
 * Earner applies for a badge.
 * Reviewer assesses badge application.
-* Webhook receives application review submitted notification.
-* Webhook communicates with earner, informing them of the review.
-* If the application was approved, the earner is offered the badge.
+* Webhook receives application review submitted notification.*
+* Webhook communicates with earner, informing them of the review.*
+* If the application was approved, the earner is offered the badge.*
 * If the earner chooses to accept the badge, issuer site creates a badge instance.
 * Webhook receives badge issued notification.
 * Issuer site follows up with earner, e.g. offering to push badge to backpack.
 
-In this guide we will demonstrate the following parts of this process: configuring a webhook in the API database; receiving the application review notification in the webhook; processing the application review data and including it in an email to the earner.
+*In this guide we will demonstrate the following parts of this process: configuring a webhook in the API database; receiving the application review notification in the webhook; processing the application review data and including it in an email to the earner.
 
 Even if you do not plan on using the process as it is outlined above, the code examples below will demonstrate how to receive and process the application review webhook data. You can see a more complete working example of this process in the [Open Badges - Badges](https://github.com/mozilla/openbadges-badges/blob/master/app/lib/openbadger-hooks.js) code.
 
