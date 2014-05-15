@@ -243,7 +243,7 @@ More API guides are on the way - these are next on the list:
 - [x] [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges)
 - [x] [Submitting Applications](https://github.com/mozilla/badgekit-api/wiki/Submitting-Applications) - _with evidence_
 - [x] [Application Review Webhooks](https://github.com/mozilla/badgekit-api/wiki/Application-Review-Webhooks) - _responding to application reviews being submitted_
-- [ ] Awarding Badges - _issuing by creating badge instances, optionally on earner acceptance_
+- [x] [Awarding Badges](https://github.com/mozilla/badgekit-api/wiki/Awarding-Badges) - _issuing by creating badge instances, optionally on earner acceptance_
 - [ ] Badge Issued Webhooks - _responding to badges being issued_
 - [ ] Handling Claim Codes
 - [ ] Processing Systems, Issuers, Programs
