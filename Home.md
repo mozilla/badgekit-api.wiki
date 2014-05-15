@@ -65,6 +65,7 @@ To get started with the API, see these initial guides:
 * [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges)
 * [Submitting Applications](https://github.com/mozilla/badgekit-api/wiki/Submitting-Applications)
 * [Application Review Webhooks](https://github.com/mozilla/badgekit-api/wiki/Application-Review-Webhooks)
+* [Awarding Badges](https://github.com/mozilla/badgekit-api/wiki/Awarding-Badges)
 
 See also the following resources:
 * [API Introduction](https://github.com/mozilla/openbadges-badgekit/wiki/BadgeKit-API-Introduction)
