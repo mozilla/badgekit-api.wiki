@@ -98,7 +98,7 @@ switch(action) {
 }
 ```
 
-As you can see, the review event prompts an email to the earner, offering them the badge if their application was a success. We will be able to include a case in the switch statement for the `award` action alongside this code. In [Awarding Badges](https://github.com/mozilla/badgekit-api/wiki/Awarding-Badges) we created a badge instance - this is what will prompt the `award` webhook to fire.
+As you can see, the review event builds the data received into an email to the earner, offering them the badge if their application was a success. We will be able to include a `case` in the switch statement for the `award` action. In [Awarding Badges](https://github.com/mozilla/badgekit-api/wiki/Awarding-Badges) we created a badge instance - this is what will prompt the `award` webhook to fire.
 
 ## The Award Action
 
@@ -193,13 +193,14 @@ In our `award` case statement, let's process this by building an email to the ea
 emailTo=req.body.email;
 info+="<p>You've been awarded this badge:</p>";
 info+="<img src='"+req.body.badge.imageUrl+"' alt='badge'/>";
-console.log("assertion: "+req.body.assertionUrl);
-info+="<p><a href='http://issuersite.com/viewBadge?assertion="+req.body.assertionUrl+"'>View Badge</a></p>";
+info+="<p><a href='http://issuersite.com/viewBadge?assertion="+
+	req.body.assertionUrl+
+	"'>View Badge</a></p>";
 //can offer to push to backpack etc
 break;
 ```
 
-We retrieve the earner email from the hook data received from the API. As a simple example, we include the badge image in the email and a link to the issuer site, passing the assertion URL as a parameter. In your own site you can then present the awarded badge in your interface. You can also offer to carry out any follow-up tasks you need at that point, such as pushing to a backpack.
+We retrieve the earner email from the hook data received from the API. As a simple example, we include the badge image in the email and a link to the issuer site, passing the assertion URL as a parameter. In your own site you can then present the awarded badge within your environment. You can also offer to carry out any follow-up tasks you need at that point, such as pushing to a backpack.
 
 ### Assertion Data
 
@@ -226,7 +227,7 @@ For reference, this is the structure of what's at the assertion URL:
 }
 ```
 
-Note that although the user email is referenced, BadgeKit API only stores a hash of the email for security. Sites looking to verify the earner of a badge can therefore hash the earner email and compare it to the value stored in the assertion.
+Note that although the user email is referenced, BadgeKit API only stores a hash of the email address for security. Sites looking to verify the earner of a badge can therefore hash the earner email and compare it to the value stored in the assertion.
 
 ### Communicating with the Earner
 
@@ -252,6 +253,6 @@ You can then implement any processes you need at the URL you included in the ema
 
 ## Overview
 
-The `award` webhook is the last stage in the process of using BadgeKit API to facilitate earner applications for badges in your site. If you are using the BadgeKit Web app, it handles some parts of the process (creating badges, storing applications, submitting reviews). By using the endpoints in conjunction with this functionality, you can implement all of the parts in a typical badge issuing system.
+The `award` webhook represents the final stage in the process of using BadgeKit API to facilitate earner applications for badges through an issuer site. If you are using the BadgeKit Web app, it handles some parts of the process (creating badges, storing applications, submitting reviews). By using the endpoints in conjunction with this functionality, you can implement all of the parts in a typical badge issuing system.
 
 __Coming next: a guide to using claim codes with BadgeKit, including the `claim` webhook.__
