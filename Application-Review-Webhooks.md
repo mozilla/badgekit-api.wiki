@@ -285,4 +285,4 @@ The data in both of these sections is included in the `review` object sent to th
 
 ## Next Steps
 
-Next up we will build on the process outlined above to create a new badge instance when the earner confirms that they want to accept the badge. This will cause another notification to fire at the webhook, at which point you can again contact the earner, for example if you wish to let them carry out follow-up tasks such as pushing their badge to a backpack.
+Next up we will build on the process outlined above to create a new badge instance when the earner confirms that they want to accept the badge. See [Awarding Badges](https://github.com/mozilla/badgekit-api/wiki/Awarding-Badges) for an overview of how to do that. This will cause another notification to fire at the webhook, at which point you can again contact the earner, for example if you wish to let them carry out follow-up tasks such as pushing their badge to a backpack.
