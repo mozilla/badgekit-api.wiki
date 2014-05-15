@@ -1,21 +1,22 @@
-In this guide we will work through the process of actually issuing a badge via BadgeKit API. As you will have seen if you followed the [Application Review Webhooks](https://github.com/mozilla/badgekit-api/wiki/Application-Review-Webhooks) guide, a notification is sent to a URL of your choice when an application is reviewed in BadgeKit. At this point you can communicate with the earner, offering them the badge if their application was successful. The code in this document will show how you can build on what we did in the application review webhook code to actually award the badge when the user chooses to accept it.
+In this guide we will work through the process of actually issuing a badge via BadgeKit API. As you will have seen if you followed the [Application Review Webhooks](https://github.com/mozilla/badgekit-api/wiki/Application-Review-Webhooks) guide, a notification is sent to a URL of your choice when an application is reviewed in BadgeKit. At this point you can communicate with the earner, offering them the badge if their application was successful. The code in this document will show how you can build on what we did in the application review webhook guide to go ahead and award the badge when the user chooses to accept it.
 
 __The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
 
 ## Badge Issuing Flow
 
-BadgeKit API is designed to let you choose an issuing flow that suits your own community of earners. The following is a typical overview, although you may not need to implement all of these stages in your own organization:
+BadgeKit API is designed to let you choose an issuing flow that suits your own community of earners. The following is a typical overview, although you may not need to implement all of these stages in your own situation:
 
 * earner applies for badge
 * badge application is reviewed
 * review data is sent to webhook URL
 * webhook emails earner, offering badge if application was a success
 * earner chooses to accept the badge via the issuer site*
-* issuer site:
+* issuer site awards the badge:
  * creates a badge instance*
  * marks the application as processed*
- * communicates with the earner*
-   * for example offering to push their new badge to a backpack.
+* award data is sent to the webhook
+ * issuer communicates with the earner
+   * for example offering to push their new badge to a backpack
 
 *In this guide we will demonstrate these parts of the process.
 
@@ -27,23 +28,32 @@ If you have not done so already, you need to configure a webhook for your BadgeK
 INSERT INTO 'webhooks' ('id', 'url', 'secret', 'systemId') VALUES (null, 'http://issuersite.com/hook', 'asecret', 1);
 ```
 
-If you followed the application review webhook guide, you will be able to build what we do in this guide into your existing code.
+If you followed the application review webhook guide, you will be able to build what we do in this guide into your existing code. The samples below require the following resources:
+
+```js
+var http = require("http");
+var jws = require('jws');
+var bodyParser = require('body-parser');
+app.use(bodyParser.json());
+var crypto = require("crypto");
+var qs = require("qs");
+```
 
 ## Accepting Badges
 
-When a badge application review assesses an earner as having met the criteria to earn a badge, BadgeKit classifies the application as `approved`. At this point in the review webhook code, we offered the earner the badge by including a link in their email message - you can opt to carry this out any way you prefer, for example within your own site. The link we included in the email had the following structure:
+When an application review assesses an earner as having met the criteria to earn a badge, BadgeKit classifies the application as `approved`. At this point in the review webhook code, we offered the earner the badge by including a link in their email message - you can opt to carry this out any way you prefer, for example within your own site. The link we included in the email had the following structure:
 
 ```bash
 http://issuersite.com/accept?badge=a-great-badge&earner=anearner@adomain.com&application=1a2b3c4d5e6f7g8h9i0j
 ```
 
-For simplicity, we will process the data in the node app by retrieving the URL parameters in the `accept` function of our node app. We need the badge slug, earner email and application slug. With the badge slug and earner email, we can create a badge instance to represent the specific badge awarded to the earner. With the application slug, we will mark the earner's application for the badge as processed. This will stop the application from appearing in the _Applications_ > _Pending_ list in the BadgeKit Web app if you are using it.
+For simplicity, we will process the data in the node app by retrieving the URL parameters in the `accept` function of our node app. To issue the badge, we need the __badge slug__, __earner email__ and __application slug__. With the badge slug and earner email, we can create a badge instance to represent the specific instance badge awarded to the earner. With the application slug, we will mark the earner's application for the badge as processed. This will stop the application from appearing in the _Applications_ > _Pending_ list in the BadgeKit Web app if you are using it.
 
 Creating the badge instance and marking the application as processed both involve BadgeKit API endpoints.
 
 ## Creating a Badge Instance
 
-Let's start by creating a badge instance when the earner has chosen to accept the badge. In our node app, we represent the URL included in the earner's email message as follows:
+Let's start by creating a badge instance when the earner has chosen to accept the badge. In our node app, we represent the URL included in the earner's email message as follows (ending `accept`):
 
 ```js
 app.get('/accept', function(req, res) {
@@ -114,7 +124,7 @@ var requestOptions = {
 };
 ```
 
-As usual, your path and method must match in these or authentication will fail. Include your own API location and secret. When you attempt to create a badge instance, the response data will have the following structure:
+As usual, your path and method must match in these two objects or authentication will fail. Include your own API location and secret. When you attempt to create a badge instance, the response data will have the following structure:
 
 ```json
 {
@@ -130,7 +140,7 @@ As usual, your path and method must match in these or authentication will fail. 
 }
 ```
 
-You can therefore detect success by checking the `status` field for `created`. You can make the post request as follows:
+You can therefore detect success by checking the `status` field includes `created`. You can make the post request as follows:
 
 ```js
 var postRequest = http.request(requestOptions, function(acceptResponse) {
@@ -181,7 +191,7 @@ We check the `status` is `created` and output a confirmation to the user - here 
 
 ### Processing the Application
 
-When a badge instance is created, you can then mark the application in the API database as processed. If you use the BadgeKit Web app, you will notice that pending applications persist even after review - applications continue to appear until they are marked as processed. Notice that in the above code we included the following line:
+When you create a badge instance, you can then mark the application in the API database as processed. If you use the BadgeKit Web app, you will notice that pending applications persist even after review - applications continue to appear until they are marked as processed. Notice that in the above code we included the following line:
 
 ```js
 processApplication(badgeSlug, application);
