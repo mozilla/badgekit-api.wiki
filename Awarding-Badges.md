@@ -384,4 +384,4 @@ As you can see, the `status` is `updated` and the `processed` field has a date i
 
 ## Award Hook
 
-When you create a badge instance as we do above, another notification is sent to the webhook. You can configure your webhook code to again follow up with the earner when this occurs - that will be the subject for the next guide!
+When you create a badge instance as we do above, another notification is sent to the webhook. You can configure your webhook code to again follow up with the earner when this occurs - see [Badge Issued Webhooks](https://github.com/mozilla/badgekit-api/wiki/Badge-Issued-Webhooks) for an overview of how to do that.
