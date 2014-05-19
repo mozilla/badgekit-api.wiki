@@ -236,6 +236,8 @@ This is a simplistic example, but you can hopefully begin to see how you can use
 
 Check out the other BadgeKit API endpoints in the [docs](https://github.com/mozilla/badgekit-api/tree/master/docs).
 
+If you want to understand more about the assessment process, see [Assessment with BadgeKit](https://github.com/mozilla/openbadges-badgekit/wiki/Assessment-with-BadgeKit).
+
 ## BadgeKit Guide Task List
 
 More API guides are on the way - these are next on the list:
