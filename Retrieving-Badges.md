@@ -4,6 +4,167 @@ In the below steps we will focus on the detail of retrieving badge data from the
 
 __The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
 
+## Contents
+
+* [Overview](#overview)
+ * [Request Endpoints](#request-endpoints)
+ * [Example Response](#example-response)
+* [API Requests](#api-requests)
+ * [Retrieving all badges within a System](#retrieving-all-badges-within-a-system)
+ * [Retrieving badges within an Issuer](#retrieving-badges-within-an-issuer)
+ * [Retrieving badges within a Program](#retrieving-badges-within-a-program)
+ * [Retrieving a particular badge](#retrieving-a-particular-badge)
+ * [Filtering for archived badges](#filtering-for-archived-badges)
+* [JSON Response](#json-response)
+* [Example](#example)
+ * [Badge List](#badge-list)
+ * [Badge Detail Page](#badge-detail-page)
+
+## Overview
+
+Below is a detailed guide to using the API in the context of a node.js app - here's the short version!
+
+### Request Endpoints
+
+```bash
+GET /systems/:slug/badges
+GET /systems/:slug/issuers/:slug/badges
+GET /systems/:slug/issuers/:slug/programs/:slug/badges
+```
+
+_Requests must be signed by including a JWT token in the Authorization header - see the [Authorization](https://github.com/mozilla/badgekit-api/blob/update-docs/docs/authorization.md) document._
+
+### Example Response
+
+```json
+{
+    "badges": 
+    [
+        {
+            "id": 1,
+            "slug": "great-badge",
+            "name": "Great Badge",
+            "strapline": "This badge demonstrates greatness.",
+            "earnerDescription": "Earning this badge means you are amazing.",
+            "consumerDescription": "Earners of this badge are amazing.",
+            "issuerUrl": "issuersite.com",
+            "rubricUrl": "issuersite.com/rubric-great.html",
+            "timeValue": 0,
+            "timeUnits": "minutes",
+            "limit": 0,
+            "unique": 0,
+            "created": "2014-04-25T10:10:53.000Z",
+            "imageUrl": "http://issuersite.com/images/badge/1",
+            "archived": false,
+            "system": 
+            {
+                "id": 1,
+                "slug": "badgekit",
+                "url": "http://systemsite.com",
+                "name": "Lovely System",
+                "email": null,
+                "imageUrl": null
+            },
+
+            "criteriaUrl": "http://issuersite.com/badge/great-badge/criteria",
+            "criteria": 
+            [
+                {
+                    "description": "Does great things. ",
+                    "required": 1,
+                    "note": ""
+                },
+
+                {
+                    "description": "Is amazing.",
+                    "required": 1,
+                    "note": ""
+                }
+            ]
+        },
+
+        {
+            "id": 2,
+            "slug": "brilliant-badge",
+            "name": "Brilliant Badge",
+            "strapline": "This badge proves brilliance.",
+            "earnerDescription": "If you earn this badge you are brilliant.",
+            "consumerDescription": "Anyone who earned this badge is brilliant.",
+            "issuerUrl": "issuersite.com",
+            "rubricUrl": "issuersite.com/rubric-brilliant.html",
+            "timeValue": 0,
+            "timeUnits": "minutes",
+            "limit": 0,
+            "unique": 0,
+            "created": "2014-04-25T10:22:42.000Z",
+            "imageUrl": "http://issuersite.com/images/badge/2",
+            "archived": false,
+            "system": 
+            {
+                "id": 1,
+                "slug": "badgekit",
+                "url": "http://systemsite.com",
+                "name": "Lovely System",
+                "email": null,
+                "imageUrl": null
+            },
+
+            "criteriaUrl": "http://issuersite.com/badge/brilliant-badge/criteria",
+            "criteria": 
+            [
+                {
+                    "description": "Does brilliant stuff.",
+                    "required": 0,
+                    "note": ""
+                }
+            ]
+        },
+
+        {
+            "id": 3,
+            "slug": "funny-badge",
+            "name": "Funny Badge",
+            "strapline": "Funny badge earners are funny.",
+            "earnerDescription": "You deserve this badge if you are funny.",
+            "consumerDescription": "Earners of this badge are funny.",
+            "issuerUrl": "issuersite.com",
+            "rubricUrl": "",
+            "timeValue": 0,
+            "timeUnits": "minutes",
+            "limit": 0,
+            "unique": 0,
+            "created": "2014-04-25T14:04:48.000Z",
+            "imageUrl": "http://issuersite.com/images/badge/3",
+            "archived": false,
+            "system": 
+            {
+                "id": 1,
+                "slug": "badgekit",
+                "url": "http://systemsite.com",
+                "name": "Lovely System",
+                "email": null,
+                "imageUrl": null
+            },
+
+            "criteriaUrl": "http://issuersite.com/badge/funny-badge/criteria",
+            "criteria": 
+            [
+                {
+                    "description": "Is really funny",
+                    "required": 1,
+                    "note": ""
+                },
+
+                {
+                    "description": "Tells funny jokes",
+                    "required": 0,
+                    "note": ""
+                }
+            ]
+        }
+    ]
+```
+
 ## API Requests
 
 BadgeKit API provides various endpoints for retrieving badge data. You can fetch the data for all badges in a System, Issuer or Program (if you are using these admin levels, otherwise you can simply fetch badges from your default System). You can also retrieve data for a particular badge and can filter the results to include (or not) archived badges.
@@ -347,7 +508,7 @@ If you're using the BadgeKit Web app to create and publish badges, some of the U
 
 For more about badge metadata, see the current [assertion specification](https://github.com/mozilla/openbadges-specification/blob/master/Assertion/latest.md).
 
-### Example
+## Example
 
 Let's look at a more complete example of processing badges in a simple node.js app. Let's say our app's main script starts in the following standard way:
 
@@ -369,6 +530,8 @@ app.listen(port, function() {
 We will create a home page for the app in which we list all currently available published badges for a system. We will use the API call we used above to retrieve the list of badges and will loop through it, writing the details of each one to the page, including the badge name, image and strapline. 
 
 We will also accompany each badge with a link to view more details in a second page. In that page we will retrieve the badge slug and query for the details of that particular badge, writing additional details to the page including the earner description and the badge criteria. You can alter the code to retrieve any of the other data items you see in the badge JSON.
+
+### Badge List
 
 The following section will define what happens when the user visits the app home page:
 
@@ -468,6 +631,8 @@ For simplicity we create an HTML outline as a string variable - your own sites w
 This is what the result looks like with a little CSS added:
 
 ![Badge List](https://cloud.githubusercontent.com/assets/6666370/2834834/023a81a6-cfe1-11e3-9c02-9a34aa2735b5.png)
+
+### Badge Detail Page
 
 Now let's create the page the badges link to. After the `app.get('/'` home page function, add another for the badge page:
 
