@@ -71,6 +71,7 @@ To get started with the API, see these initial guides:
 See also the following resources:
 * [API Introduction](https://github.com/mozilla/openbadges-badgekit/wiki/BadgeKit-API-Introduction)
 * [BadgeKit Introduction](https://wiki.mozilla.org/Badges/badgekit)
+* [Assessment with BadgeKit](https://github.com/mozilla/openbadges-badgekit/wiki/Assessment-with-BadgeKit)
 * [BadgeKit Help and FAQs](https://badgekit.org/help)
 * [Glossary](https://github.com/mozilla/openbadges-badgekit/wiki/Glossary)
 
