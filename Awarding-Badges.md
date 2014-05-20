@@ -4,6 +4,167 @@ For an explanation of how assessment works in BadgeKit, see [Assessment with Bad
 
 __The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
 
+## Contents
+
+* [Overview](#overview)
+ * [Creating Badge Instances](#creating-badge-instances)
+   * [Create Instance Request Endpoints](#create-instance-request-endpoints)
+   * [Expected Post Data Example](#expected-post-data-example)
+   * [Example Instance Created Response](#example-instance-created-response)
+ * [Processing an Application](#processing-an-application)
+   * [Application Processed Request Endpoints](#application-processed-request-endpoints)
+   * [Example Application Processed Response](#example-application-processed-response)
+ * [Authentication](#authentication)
+* [Badge Issuing Flow](#badge-issuing-flow)
+* [Webhook Configuration](#webhook-configuration)
+* [Accepting Badges](#accepting-badges)
+* [Creating a Badge Instance](#creating-a-badge-instance)
+ * [Making a Request](#making-a-request)
+ * [Processing the Application](#processing-the-application)
+* [Award Hook](#award-hook)
+
+## Overview
+
+Below is a detailed guide to using the API in the context of a node.js app - here's the short version!
+
+### Creating Badge Instances
+
+#### Create Instance Request Endpoints
+
+```bash
+POST /systems/:slug/badges/:slug/instances
+POST /systems/:slug/issuers/:slug/badges/:slug/instances
+POST /systems/:slug/issuers/:slug/programs/:slug/badges/:slug/instances
+```
+
+#### Expected Post Data Example
+
+```json
+{
+    "email": "earner@example.com" 
+}
+```
+
+#### Example Instance Created Response
+
+The API returns `status` and `instance` objects when a badge instance is successfully created:
+
+```json
+{
+    "status": "created",
+    "instance": 
+    {
+        "slug": "abcde12345",
+        "email": "earner@example.com",
+        "expires": null,
+        "issuedOn": "2014-05-13T16:29:13.911Z",
+        "assertionUrl": "http://issuersite.com/public/assertions/abcde12345"
+    }
+}
+```
+
+### Processing an Application
+
+#### Application Processed Request Endpoints
+
+```bash
+PUT /systems/:slug/badges/:slug/applications/:slug
+PUT /systems/:slug/issuers/:slug/badges/:slug/applications/:slug
+PUT /systems/:slug/issuers/:slug/programs/:slug/badges/:slug/applications/:slug
+```
+
+#### Expected Put Data Example
+
+```json
+{
+    "processed": "processed date" 
+}
+```
+
+#### Example Application Processed Response
+
+The API returns `status` and `application` objects when an application is successfully marked as processed:
+
+```json
+{
+    "status": "updated",
+    "application": 
+    {
+        "id": 1,
+        "slug": "abcdef123456",
+        "learner": "earner@example.com",
+        "created": "2014-05-06T12:24:45.000Z",
+        "assignedTo": null,
+        "assignedExpiration": null,
+        "badge": 
+        {
+            "id": 1,
+            "slug": "great-badge",
+            "name": "Great Badge",
+            "strapline": "General greatness.",
+            "earnerDescription": "This badge shows how great you are.",
+            "consumerDescription": "Earners of this badge are great.",
+            "issuerUrl": "issuersite.com",
+            "rubricUrl": "",
+            "timeValue": 0,
+            "timeUnits": "minutes",
+            "limit": 0,
+            "unique": 0,
+            "created": "2014-05-05T14:17:46.000Z",
+            "imageUrl": "http://issuersite.com/images/badge/1",
+            "type": "",
+            "archived": false,
+            "system": 
+            {
+                "id": 1,
+                "slug": "badgekit",
+                "url": "systemsite.com",
+                "name": "Excellent System",
+                "email": null,
+                "imageUrl": null
+            },
+
+            "criteriaUrl": "http://issuersite.com/system/badgekit/badge/great-badge/criteria",
+            "criteria": 
+            [
+                {
+                    "id": 1,
+                    "description": "Is really great.",
+                    "required": 1,
+                    "note": ""
+                },
+
+                {
+                    "id": 2,
+                    "description": "Demonstrates greatness.",
+                    "required": 1,
+                    "note": ""
+                }
+            ],
+
+            "categories": 
+            [
+
+            ]
+        },
+
+        "processed": null,
+        "evidence": 
+        [
+            {
+                "url": null,
+                "mediaType": null,
+                "reflection": "I did great stuff."
+            }
+        ]
+    }
+}
+```
+
+### Authentication
+
+Requests should be signed using your BadgeKit API secret and a JWT token in the Authorization header. See the [Authorization](https://github.com/mozilla/badgekit-api/blob/master/docs/authorization.md) doc for more.
+
 ## Badge Issuing Flow
 
 BadgeKit API is designed to let you choose an issuing flow that suits your own community of earners. The following is a typical overview, although you may not need to implement all of these stages in your own situation:
