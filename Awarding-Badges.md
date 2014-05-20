@@ -49,7 +49,7 @@ All you need to issue a badge is the earner email address - BadgeKit API will re
 
 | NAME | VALUE |
 |:---|:---|
-| `email` | *required* - earner email addresss |
+| `email` | *required* - earner email address |
 | `slug` | *optional* - instance slug (API will generate if not provided) |
 | `issuedOn` | *optional* - date issued (API will generate if not provided) |
 | `expires` | *optional* - expiry date (unix time) |
