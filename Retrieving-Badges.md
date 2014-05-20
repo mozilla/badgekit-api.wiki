@@ -8,6 +8,7 @@ __The initial API guides will use node.js examples to demonstrate the key proces
 
 * [Overview](#overview)
  * [Request Endpoints](#request-endpoints)
+ * [Authentication](#authentication)
  * [Example Response](#example-response)
 * [API Requests](#api-requests)
  * [Retrieving all badges within a System](#retrieving-all-badges-within-a-system)
@@ -32,7 +33,9 @@ GET /systems/:slug/issuers/:slug/badges
 GET /systems/:slug/issuers/:slug/programs/:slug/badges
 ```
 
-_Requests must be signed by including a JWT token in the Authorization header - see the [Authorization](https://github.com/mozilla/badgekit-api/blob/update-docs/docs/authorization.md) document._
+### Authentication
+
+Requests should be signed by including a JWT token in the Authorization header - see the [Authorization](https://github.com/mozilla/badgekit-api/blob/update-docs/docs/authorization.md) document.
 
 ### Example Response
 
