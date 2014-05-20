@@ -4,6 +4,136 @@ For an explanation of how assessment works in BadgeKit, see [Assessment with Bad
 
 __The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
 
+## Contents
+
+* [Overview](#overview)
+ * [Config](#config)
+ * [Authentication](#authentication)
+ * [Example Data Received](#example-data-received)
+* [Configuring a Webhook](#configuring-a-webhook)
+* [Verifiying the Data](#verifying-the-data)
+* [Processing the Data](#processing-the-data)
+* [Communicating with the Earner](#communicating-with-the-earner)
+* [BadgeKit Web App](#badgekit-web-app)
+* [Next Steps](#next-steps)
+
+## Overview
+
+Below is a detailed guide to using the API in the context of a node.js app - here's the short version!
+
+### Config
+
+To receive data at a webhook URL, you first need to add it to your BadgeKit API database, in the `webhooks` table.
+
+### Authentication
+
+You can authenticate data received from the API at your webhook URL as follows:
+
+* Verify the JWT token sent in the Authorization header - use the secret you included in the API `webhooks` table.
+* Check the hash sent in the Authorization header token against a hash of the received body data.
+
+_See the [Authorization](https://github.com/mozilla/badgekit-api/blob/update-docs/docs/authorization.md) document for more._
+
+### Example Data Received
+
+Data sent to the webhook on application review includes the `action`, `application`, `review` and `approved` objects:
+
+```json
+{
+    "action": "review",
+    "application": 
+    {
+        "id": 1,
+        "slug": "abcdefg1234567",
+        "learner": "earner@adomain.com",
+        "created": "2014-05-12T15:13:07.000Z",
+        "assignedTo": null,
+        "assignedExpiration": null,
+        "badge": 
+        {
+            "id": 1,
+            "slug": "great-badge",
+            "name": "Great Badge",
+            "strapline": "Does great stuff.",
+            "earnerDescription": "This badge shows how great you are.",
+            "consumerDescription": "The earner of this badge is great.",
+            "issuerUrl": "issuersite.com",
+            "rubricUrl": "",
+            "timeValue": 0,
+            "timeUnits": "minutes",
+            "limit": 0,
+            "unique": 0,
+            "created": "2014-05-05T14:17:46.000Z",
+            "imageUrl": "http://issuersite.com/images/badge/1",
+            "type": "",
+            "archived": false,
+            "system": 
+            {
+                "id": 1,
+                "slug": "badgekit",
+                "url": "http://systemsite.com",
+                "name": "Excellent System",
+                "email": null,
+                "imageUrl": null
+            },
+
+            "criteriaUrl": "http://issuersite.com/system/badgekit/badge/great-badge/criteria",
+            "criteria": 
+            [
+                {
+                    "id": 1,
+                    "description": "Does great things often.",
+                    "required": 1,
+                    "note": ""
+                },
+
+                {
+                    "id": 2,
+                    "description": "Is generally great.",
+                    "required": 1,
+                    "note": ""
+                }
+            ],
+
+            "categories": 
+            [
+
+            ]
+        },
+
+        "processed": null,
+        "evidence": 
+        [
+
+        ]
+    },
+
+    "review": 
+    {
+        "id": 1,
+        "slug": "1234567abcdefg",
+        "author": "reviewer@adomain.com",
+        "comment": "Fantastic job on your application.",
+        "reviewItems": 
+        [
+            {
+                "criterionId": 1,
+                "satisfied": 1,
+                "comment": "Exactly right."
+            },
+
+            {
+                "criterionId": 2,
+                "satisfied": 1,
+                "comment": "Perfect."
+            }
+        ]
+    },
+
+    "approved": true
+}
+```
+
 ## Application Reviews
 
 You can allow people to earn the badges you publish via BadgeKit in various ways, one of which involves applications. With this approach, as an issuer, you can list available badges on your site, allowing potential earners to submit applications, supplying supporting evidence. If you're using the BadgeKit Web app, submitted applications will appear in the _Applications > Pending_ section. 
