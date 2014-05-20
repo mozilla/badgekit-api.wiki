@@ -4,6 +4,142 @@ For an explanation of how assessment works in BadgeKit, see [Assessment with Bad
 
 __The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
 
+## Contents
+
+* [Overview](#overview)
+ * [Request Endpoints](#request-endpoints)
+ * [Expected Post Data Example](#expected-post-data-example)
+ * [Authentication](#authentication)
+ * [Example Response](#example-response)
+* [Badge Applications](#badge-applications)
+* [Capturing Earner Application Input](#capturing-earner-application-input)
+ * [Application Form](#application-form)
+ * [Sending the Application](#sending-the-application)
+  * [Authenticating the Data](#authenticating-the-data)
+ * [Post the Data](#post-the-data)
+ * [Additional Evidence](#additional-evidence)
+* [Reviewing Applications](#reviewing-applications)
+* [Application Process](#application-process)
+
+## Overview
+
+Below is a detailed guide to using the API in the context of a node.js app - here's the short version!
+
+### Request Endpoints
+
+```bash
+POST /systems/:slug/badges/:slug/applications
+POST /systems/:slug/issuers/:slug/badges/:slug/applications
+POST /systems/:slug/issuers/:slug/programs/:slug/badges/:slug/applications
+```
+
+### Expected Post Data Example
+
+```json
+{
+	"badge": "badge-slug", 
+	"learner": "earneremail@example.com", 
+	"evidence": [
+		{ 
+			"reflection": "text evidence"
+		}, 
+		{ 
+			"mediaType": "image", 
+			"reflection": "image description", 
+			"url": "http://example.com/image.png"
+		}, 
+		{
+			"mediaType": "link",
+			"url": "http://example.com/evidence.html"
+		}
+	]
+}
+```
+
+### Authentication
+
+Post data should be signed using your BadgeKit API secret and a JWT token in the Authorization header. _See the [Authorization](https://github.com/mozilla/badgekit-api/blob/master/docs/authorization.md) doc for more._
+
+### Example Response
+
+The API returns the `status` and `application` objects when an application is successfully submitted:
+
+```json
+{
+    "status": "created",
+    "application": 
+    {
+        "id": 1,
+        "slug": "abcdef123456",
+        "learner": "earner@example.com",
+        "created": "2014-05-06T12:24:45.000Z",
+        "assignedTo": null,
+        "assignedExpiration": null,
+        "badge": 
+        {
+            "id": 1,
+            "slug": "great-badge",
+            "name": "Great Badge",
+            "strapline": "General greatness.",
+            "earnerDescription": "This badge shows how great you are.",
+            "consumerDescription": "Earners of this badge are great.",
+            "issuerUrl": "issuersite.com",
+            "rubricUrl": "",
+            "timeValue": 0,
+            "timeUnits": "minutes",
+            "limit": 0,
+            "unique": 0,
+            "created": "2014-05-05T14:17:46.000Z",
+            "imageUrl": "http://issuersite.com/images/badge/1",
+            "type": "",
+            "archived": false,
+            "system": 
+            {
+                "id": 1,
+                "slug": "badgekit",
+                "url": "systemsite.com",
+                "name": "Excellent System",
+                "email": null,
+                "imageUrl": null
+            },
+
+            "criteriaUrl": "http://issuersite.com/system/badgekit/badge/great-badge/criteria",
+            "criteria": 
+            [
+                {
+                    "id": 1,
+                    "description": "Is really great.",
+                    "required": 1,
+                    "note": ""
+                },
+
+                {
+                    "id": 2,
+                    "description": "Demonstrates greatness.",
+                    "required": 1,
+                    "note": ""
+                }
+            ],
+
+            "categories": 
+            [
+
+            ]
+        },
+
+        "processed": null,
+        "evidence": 
+        [
+            {
+                "url": null,
+                "mediaType": null,
+                "reflection": "I did great stuff."
+            }
+        ]
+    }
+}
+```
+
 ## Badge Applications
 
 When an earner applies for a badge, depending on the badge, they may be required to include evidence supporting their application. They must also submit an email address to be associated with the badge if they are awarded it. If you're using the BadgeKit Web app in conjunction with the API, you will be able to view pending badge applications in there, accessing evidence submitted by applicants and submitting application reviews, which can include feedback to send to the earner.
@@ -152,7 +288,7 @@ var appData = qs.stringify({
 
 The application includes the badge slug (`badge`), the earner email (`learner`) and the evidence in an array (in this case a single item, with `reflection` as the field name).
 
-#### Authentication
+### Authenticating the Data
 
 We need to sign the application data using a slightly more complex technique than the one we use to retrieve badge data. Since we are posting information, we need to hash our post data before sending it. The following code demonstrates:
 
@@ -191,7 +327,7 @@ var requestOptions = {
 
 You should include the location of your BadgeKit API as `host`. The method and path must be the same as what you included in the claim data or authentication will fail. We include the signed claim data in a JWT token in the Authorization header. We also use the application data to calculate the length.
 
-#### Post the Data
+### Post the Data
 
 Let's go ahead and post the application. We can create a request and pass the options we just prepared:
 
@@ -352,7 +488,7 @@ postRequest.end();
 
 At this point you should be able to run your app and submit an application. You should see the response data written to your console. You may also wish to check your API database - submitted applications will be represented by new entries in the `applications` and `evidence` tables. Each application will include the badge ID, the earner email and the system ID (as well as issuer and program IDs if you are using them). BadgeKit will generate an ID and slug for each application, with each entry in the `evidence` table listing the ID for the `application` it relates to. The `reflection` field in the `evidence` table will include whatever the earner entered into the form text-area.
 
-#### Additional Evidence
+### Additional Evidence
 
 You can submit multiple items of evidence along with an application. Each item of evidence may be a link, an image or a piece of text as in the above example. If you want your earners to be able to submit images, your own site can include an upload facility, then you can include the URL for the uploaded image in your API post.
 
