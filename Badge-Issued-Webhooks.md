@@ -4,6 +4,104 @@ For an explanation of how assessment works in BadgeKit, see [Assessment with Bad
 
 __The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
 
+## Contents
+
+* [Overview](#overview)
+ * [Config](#config)
+ * [Authentication](#authentication)
+ * [Example Data Received](#example-data-received)
+* [Badge Issuing Flow](#badge-issuing-flow)
+* [Webhook Configuration](#webhook-configuration)
+* [Badge Actions](#badge-actions)
+* [The Award Action](#the-award-action)
+ * [Processing the Award Data](#processing-the-award-data)
+ * [Assertion Data](#assertion-data)
+ * [Communicating with the Earner](#communicating-with-the-earner)
+* [Next Steps](#next-steps)
+
+## Overview
+
+Below is a detailed guide to using the API in the context of a node.js app - here's the short version!
+
+### Config
+
+To receive data at a webhook URL, you first need to add it to your BadgeKit API database, in the `webhooks` table.
+
+### Authentication
+
+You can authenticate data received from the API at your webhook URL as follows:
+
+* Verify the JWT token sent in the Authorization header - use the secret you included in the API `webhooks` table.
+* Check the hash sent in the Authorization header token against a hash of the received body data.
+
+_See the [Authorization](https://github.com/mozilla/badgekit-api/blob/update-docs/docs/authorization.md) document for more._
+
+### Example Data Received
+
+Data sent to the webhook when a badge is issued includes the `action`, `uid`, `badge`, `email`, `assertionUrl`, `issuedOn` and `comment` objects:
+
+```json
+{
+    "action": "award",
+    "uid": "abcde12345",
+    "badge": 
+    {
+        "id": 1,
+        "slug": "great-badge",
+        "name": "Great Badge",
+        "strapline": "Does great stuff.",
+        "earnerDescription": "This badge shows how great you are.",
+        "consumerDescription": "The earner of this badge is great.",
+        "issuerUrl": "issuersite.com",
+        "rubricUrl": "",
+        "timeValue": 0,
+        "timeUnits": "minutes",
+        "limit": 0,
+        "unique": 0,
+        "created": "2014-05-05T14:17:46.000Z",
+        "imageUrl": "http://issuersite.com/images/badge/1",
+        "type": "",
+        "archived": false,
+        "system": 
+        {
+            "id": 1,
+            "slug": "badgekit",
+            "url": "http://systemsite.com",
+            "name": "Excellent System",
+            "email": null,
+            "imageUrl": null
+        },
+
+        "criteriaUrl": "http://issuersite.com/system/badgekit/badge/great-badge/criteria",
+        "criteria": 
+        [
+            {
+                "id": 1,
+                "description": "Does great things often.",
+                "required": 1,
+                "note": ""
+            },
+            {
+                "id": 2,
+                "description": "Is generally great.",
+                "required": 1,
+                "note": ""
+            }
+        ],
+
+        "categories": 
+        [
+
+        ]
+    },
+
+    "email": "earner@example.com",
+    "assertionUrl": "http://issuersite.com/public/assertions/abcde12345",
+    "issuedOn": 1400094712,
+    "comment": null
+}
+```
+
 ## Badge Issuing Flow
 
 BadgeKit API is designed to let you choose an issuing flow that suits your own community of earners. The following outlines the optional steps you can implement if you are letting your earners apply for badges:
@@ -253,7 +351,7 @@ This is the simple email we've outlined above:
 
 You can then implement any processes you need at the URL you included in the email. Of course you may alternatively wish to simply encourage the earner to log into your site and process their badge data there.
 
-## Overview
+## Next Steps
 
 The `award` webhook represents the final stage in the process of using BadgeKit API to facilitate earner applications for badges through an issuer site. If you are using the BadgeKit Web app, it handles some parts of the process (creating badges, storing applications, submitting reviews). By using the endpoints in conjunction with this functionality, you can implement all of the parts in a typical badge issuing system.
 
