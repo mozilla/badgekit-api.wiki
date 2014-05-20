@@ -41,9 +41,19 @@ POST /systems/:slug/issuers/:slug/programs/:slug/badges/:slug/instances
 
 ```json
 {
-    "email": "earner@example.com" 
+    "email": "earner@example.com"
 }
 ```
+
+All you need to issue a badge is the earner email address - BadgeKit API will retrieve the badge data from the endpoint path you request. Here are the data items you can post:
+
+| NAME | VALUE |
+|:---|:---|
+| `email` | *required* - earner email addresss |
+| `slug` | *optional* - instance slug (API will generate if not provided) |
+| `issuedOn` | *optional* - date issued (API will generate if not provided) |
+| `expires` | *optional* - expiry date (unix time) |
+| `claimCode` | *optional* - use only when issuing via claim code |
 
 #### Example Instance Created Response
 
@@ -80,6 +90,8 @@ PUT /systems/:slug/issuers/:slug/programs/:slug/badges/:slug/applications/:slug
     "processed": "processed date" 
 }
 ```
+
+All you need to process an application is the processed field - BadgeKit API will retrieve the application data from the endpoint path you request. You can optionally also include an `evidence` array or alternatively the `application` object itself (which can include both the `processed` and `evidence` values together with other application data items).
 
 #### Example Application Processed Response
 
