@@ -27,7 +27,7 @@ You will need the master secret you set during your BadgeKit API installation to
 
 ### References
 
-If you look at the [BadgeKit Web app dependencies](https://github.com/mozilla/openbadges-badgekit/blob/master/package.json), you will see [badgekit-api-client](https://github.com/mozilla/badgekit-api-client) is in there. The app uses this resource to access the API, so it's worth checking out for an indicator of how you can use node.js to work with BadgeKit in your own site.
+If you look at the [BadgeKit Web app dependencies](https://github.com/mozilla/openbadges-badgekit/blob/master/package.json), you will see [badgekit-api-client](https://github.com/mozilla/badgekit-api-client) is in there. The app uses this client to access the API, so it's worth checking out for an indicator of how you can use node.js to work with BadgeKit in your own site.
 
 ## Preparation
 
@@ -254,7 +254,7 @@ If you want to understand more about the assessment process, see [Assessment wit
 
 ## BadgeKit Guide Task List
 
-More API guides are on the way - these are next on the list:
+More API guides are on the way:
 
 - [x] [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges)
 - [x] [Submitting Applications](https://github.com/mozilla/badgekit-api/wiki/Submitting-Applications) - _with evidence_
