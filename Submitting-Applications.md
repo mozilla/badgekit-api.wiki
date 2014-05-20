@@ -36,8 +36,7 @@ POST /systems/:slug/issuers/:slug/programs/:slug/badges/:slug/applications
 ### Expected Post Data Example
 
 ```json
-{
-	"badge": "badge-slug", 
+{ 
 	"learner": "earneremail@example.com", 
 	"evidence": [
 		{ 
@@ -55,6 +54,15 @@ POST /systems/:slug/issuers/:slug/programs/:slug/badges/:slug/applications
 	]
 }
 ```
+
+All you need to submit an application is the earner email address (typically you will also want to include evidence, however you can post that separately to a different endpoint if you prefer). BadgeKit will retrieve the badge data from the endpoint path you request - here are the data items you can pass:
+
+| NAME | VALUE |
+|:---|:---|
+| `learner` | *required* - applicant email address |
+| `evidence` | *optional* - array (each item can include `reflection`, `mediaType` and `url`) |
+| `assignedTo` | *optional* - reviewer to assess application |
+| `assignedExpiration` | *optional* - expiry date |
 
 ### Authentication
 
@@ -280,13 +288,12 @@ Now we need to build the earner application data into a JSON string, which we wi
 
 ```js
 var appData = qs.stringify({
-	badge: req.body.slug, 
 	learner: req.body.email, 
 	evidence: [{ reflection: req.body.evidence }]
 });
 ```
 
-The application includes the badge slug (`badge`), the earner email (`learner`) and the evidence in an array (in this case a single item, with `reflection` as the field name).
+The application includes the the earner email (`learner`) and the evidence in an array (in this case a single item, with `reflection` as the field name). We will demonstrate additional evidence types below.
 
 ### Authenticating the Data
 
