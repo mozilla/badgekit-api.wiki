@@ -14,6 +14,9 @@ __The initial API guides will use node.js examples to demonstrate the key proces
  * [Making a request](#making-a-request)
  * [Processing the results](#processing-the-results)
  * [Badge Data](#badge-data)
+* [Webhooks](#webhooks)
+ * [Review](#review)
+ * [Award](#award)
 * [BadgeKit Guide Task List](#badgekit-guide-task-list)
 
 ## Before you start
@@ -75,6 +78,8 @@ These are designed to accommodate the fact that a badging system could be an umb
 However you choose to organize your admin levels, each time you make a call to the API you will need to specify them. The simplest API calls require at least the name of a system, and you can optionally include issuer and program names to filter the data returned.
 
 ## Example - Retrieve badge data
+
+The API endpoints provide the ability to administer all information related to your published badges. A range of `GET`, `POST` and `PUT` requests give you control over your badge and assessment data. Additionally, the API sends notifications to your [webhooks](#webhooks) so that you can respond to badge issuing events. _The API is not designed to store earner information so that you can retain control over the data for your community._
 
 To make the request and sign it in node, we create the following variables:
 
@@ -251,6 +256,24 @@ This is a simplistic example, but you can hopefully begin to see how you can use
 Check out the other BadgeKit API endpoints in the [docs](https://github.com/mozilla/badgekit-api/tree/master/docs).
 
 If you want to understand more about the assessment process, see [Assessment with BadgeKit](https://github.com/mozilla/openbadges-badgekit/wiki/Assessment-with-BadgeKit).
+
+## Webhooks
+
+In addition to a range of `GET`, `POST` and `PUT` requests to interact with the data, the API also sends notifications to a webhook URL of your choice. You can configure a webhook by adding a record to the `webhooks` table in the database, including the URL and a secret you will use to decode the data.
+
+BadgeKit sends notification to your webhook URL when an application review is submitted and when a badge is issued. If you are using the assessment process (i.e. letting earners submit applications plus evidence to apply for badges, then reviewing those applications), both the `review` and `award` actions will be relevant to you. If you are issuing badges without assessment (e.g. via claim code or directly to email), only the `award` action will be relevant.
+
+### Review
+
+The API sends data along with the `review` action when a reviewer assesses a pending application (for example in the BadgeKit Web app) - typically you would then contact the earner indicating whether or not the application was approved.
+
+_Note that an approved review is not enough to issue a badge to an earner - you must call on the API endpoints explicitly to create a badge instance. This is to help in cases where the earner may be a child or young person, in which case you can first offer the badge, then create the instance if the earner decides to accept it, potentially in conjunction with intervention from an adult._
+
+### Award
+
+The API sends data along with the `award` action when a badge is issued. This occurs when a badge instance is created via the API. The `award` action fires at the webhook when any badge is issued, regardless of whether or not assessment was involved.
+
+The `award` webhook allows you to carry out any follow-up tasks you wish to implement with the earner, for example offering to let them push a new badge to a backpack.
 
 ## BadgeKit Guide Task List
 
