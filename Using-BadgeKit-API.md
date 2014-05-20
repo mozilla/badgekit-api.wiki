@@ -2,6 +2,20 @@ You can use the BadgeKit API to implement badging processes in your own sites an
 
 __The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
 
+## Contents
+
+* [Before you start](#before-you-start)
+ * [References](#references)
+* [Preparation](#preparation)
+* [Admin levels](#admin-levels)
+* [Example - Retrieve Badge Data](#example---retrieve-badge-data)
+ * [Authentication data](#authentication-data)
+ * [Request data](#request-data)
+ * [Making a request](#making-a-request)
+ * [Processing the results](#processing-the-results)
+ * [Badge Data](#badge-data)
+* [BadgeKit Guide Task List](#badgekit-guide-task-list)
+
 ## Before you start
 
 Before you start using this guide, you should first have a working installation of the BadgeKit API, which should be running before you attempt to run your own code. If you are using the BadgeKit Web app, you may wish to have it running too. See the following guides for getting your installation(s) setup:
@@ -60,7 +74,7 @@ These are designed to accommodate the fact that a badging system could be an umb
 
 However you choose to organize your admin levels, each time you make a call to the API you will need to specify them. The simplest API calls require at least the name of a system, and you can optionally include issuer and program names to filter the data returned.
 
-## Retrieve badge data
+## Example - Retrieve badge data
 
 To make the request and sign it in node, we create the following variables:
 
@@ -161,7 +175,7 @@ apiRequest.on('error', function(e) {
 });
 ```
 
-## Badge data
+### Badge data
 
 When you retrieve the badge data, you will see the JSON structures your sites will be parsing. Badges are included in a `badges` array, and each badge has a series of data items associated with it. If you try altering your path to retrieve a specific badge you will see these details a little more clearly:
 
