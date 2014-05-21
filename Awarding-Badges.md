@@ -8,12 +8,15 @@ __The initial API guides will use node.js examples to demonstrate the key proces
 
 * [Overview](#overview)
  * [Creating Badge Instances](#creating-badge-instances)
-   * [Create Instance Request Endpoints](#create-instance-request-endpoints)
-   * [Expected Post Data Example](#expected-post-data-example)
-   * [Example Instance Created Response](#example-instance-created-response)
+    * [Create Instance Request Endpoints](#create-instance-request-endpoints)
+    * [Expected Post Data Example](#expected-post-data-example)
+    * [Issuing Parameters](#issuing-parameters)
+    * [Example Instance Created Response](#example-instance-created-response)
  * [Processing an Application](#processing-an-application)
-   * [Application Processed Request Endpoints](#application-processed-request-endpoints)
-   * [Example Application Processed Response](#example-application-processed-response)
+    * [Application Processed Request Endpoints](#application-processed-request-endpoints)
+    * [Expected Put Data Example](#expected-put-data-example)
+    * [Application Update Parameters](#application-update-parameters)
+    * [Example Application Processed Response](#example-application-processed-response)
  * [Authentication](#authentication)
 * [Badge Issuing Flow](#badge-issuing-flow)
 * [Webhook Configuration](#webhook-configuration)
@@ -44,6 +47,8 @@ POST /systems/:slug/issuers/:slug/programs/:slug/badges/:slug/instances
     "email": "earner@example.com"
 }
 ```
+
+##### Issuing Parameters
 
 All you need to issue a badge is the earner email address - BadgeKit API will retrieve the badge data from the endpoint path you request. Here are the data items you can post:
 
@@ -90,6 +95,8 @@ PUT /systems/:slug/issuers/:slug/programs/:slug/badges/:slug/applications/:slug
     "processed": "processed date" 
 }
 ```
+
+##### Application Update Parameters
 
 All you need to process an application is the processed field - BadgeKit API will retrieve the application data from the endpoint path you request. You can optionally also include an `evidence` array or alternatively the `application` object itself (which can include both the `processed` and `evidence` values together with other application data items).
 
