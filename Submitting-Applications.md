@@ -58,7 +58,7 @@ POST /systems/:slug/issuers/:slug/programs/:slug/badges/:slug/applications
 
 #### Parameters
 
-All you need to submit an application is the earner email address (typically you will also want to include evidence, however you can post that separately to a different endpoint if you prefer). BadgeKit will retrieve the badge data from the endpoint path you request - here are the data items you can pass:
+All you need to submit an application is the earner email address (typically you will also want to include evidence). BadgeKit will retrieve the badge data from the endpoint path you request - here are the data items you can pass:
 
 | NAME | VALUE |
 |:---|:---|
