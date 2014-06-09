@@ -1,6 +1,8 @@
 You can use the BadgeKit API to implement badging processes in your own sites and applications. Whether you're using the BadgeKit Web app or your own admin interface, you can use the BadgeKit API endpoints to interact with badge data and receive notification of events by configuring your own webhooks. This guide will begin to show you how you can utilize the BadgeKit API in your own sites.
 
-__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
+The pages in this wiki provide tutorial-style material on using the API. For a basic reference outlining the API endpoints and data, see the [docs](https://github.com/mozilla/badgekit-api/tree/master/docs).
+
+__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we hope to add to the guides with examples for other languages/ platforms.__
 
 ## Contents
 
@@ -36,7 +38,7 @@ If you look at the [BadgeKit Web app dependencies](https://github.com/mozilla/op
 
 Let's work through a simple example that will demonstrate how you access the API endpoints. _Although the initial code examples are in node.js, you should be able to see how the key processes work regardless of the technology you're using._
 
-For an overview of the available endpoints in BadgeKit API, see the project [docs](https://github.com/mozilla/badgekit-api/tree/master/docs).
+For an overview of the available endpoints in BadgeKit API, see the project [docs](https://github.com/mozilla/badgekit-api/blob/master/docs/api-endpoints.md).
 
 To access any of the data handled by the API, your code needs to authenticate its requests using a JWT token in the authorization header, which we will demonstrate below. For a fuller explanation see the [Authorization](https://github.com/mozilla/badgekit-api/tree/master/docs/authorization.md) guide.
 
@@ -90,7 +92,7 @@ var jws = require('jws');
 
 ### Authentication data
 
-When we make a request, we will sign a set of data items representing authentication claims. You can see an overview of the claims on the [Authorization](https://github.com/mozilla/badgekit-api/blob/update-docs/docs/authorization.md) page and should configure them to suit your own system. The excerpt below demonstrates a structure you could use:
+When we make a request, we will sign a set of data items representing authentication claims. You can see an overview of the claims on the [Authorization](https://github.com/mozilla/badgekit-api/blob/master/docs/authorization.md) page and should configure them to suit your own system. The excerpt below demonstrates a structure you could use:
 
 ```js
 var claimData = {
@@ -253,8 +255,6 @@ res.send("badge: <img src='"+JSON.parse(badgeData).badge.imageUrl+"'/>");
 
 This is a simplistic example, but you can hopefully begin to see how you can use the API to interact with badge data.
 
-Check out the other BadgeKit API endpoints in the [docs](https://github.com/mozilla/badgekit-api/tree/master/docs).
-
 If you want to understand more about the assessment process, see [Assessment with BadgeKit](https://github.com/mozilla/openbadges-badgekit/wiki/Assessment-with-BadgeKit).
 
 ## Webhooks
@@ -274,6 +274,8 @@ _Note that an approved review is not enough to issue a badge to an earner - you 
 The API sends data along with the `award` action when a badge is issued. This occurs when a badge instance is created via the API. The `award` action fires at the webhook when any badge is issued, regardless of whether or not assessment was involved.
 
 The `award` webhook allows you to carry out any follow-up tasks you wish to implement with the earner, for example offering to let them push a new badge to a backpack.
+
+See the [webhooks](https://github.com/mozilla/badgekit-api/blob/master/docs/webhooks.md) page in the repo docs for more detail.
 
 ## BadgeKit Guide Task List
 
