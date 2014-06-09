@@ -1,6 +1,6 @@
 In this guide we will work through the steps required to retrieve badge data using BadgeKit API. If you have not yet installed the API, see the [wiki homepage](https://github.com/mozilla/badgekit-api/wiki) first.
 
-In the below steps we will focus on the detail of retrieving badge data from the API - for a more general introduction to using the API, including an overview of supporting technologies, resources and concepts, see [Using BadgeKit API](https://github.com/mozilla/badgekit-api/wiki/Using-BadgeKit-API).
+In the below steps we will focus on the detail of retrieving badge data from the API - for a more general introduction to using the API, including an overview of supporting technologies, resources and concepts, see [Using BadgeKit API](https://github.com/mozilla/badgekit-api/wiki/Using-BadgeKit-API). The repo [docs](https://github.com/mozilla/badgekit-api/blob/master/docs/badges.md) also include an overview of the endpoints for retrieving badges.
 
 __The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
 
