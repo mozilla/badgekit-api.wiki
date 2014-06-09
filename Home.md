@@ -1,6 +1,10 @@
 # BadgeKit API
 
-Welcome to the BadgeKit API repo! Issuers can use the BadgeKit tools to aid the process of creating, managing and awarding Open Badges. You can use the BadgeKit API on its own or can combine it with the [BadgeKit Web app](https://github.com/mozilla/openbadges-badgekit).
+Welcome to the BadgeKit API repo! 
+
+__For an overview of the API endpoints, including sample data sent and received, see the [docs](https://github.com/mozilla/badgekit-api/tree/master/docs). For more detailed guides to carrying out common processes with the API, see this wiki.__
+
+Issuers can use the BadgeKit tools to aid the process of creating, managing and awarding Open Badges. You can use the BadgeKit API on its own or can combine it with the [BadgeKit Web app](https://github.com/mozilla/openbadges-badgekit).
 
 The BadgeKit Web app provides an administrative interface for badge issuers to create, design, define and publish Open Badges. The app also facilitates processing applications for badges, so that issuers can manage the full lifecycle of a badge, from creating it to awarding it. 
 
@@ -35,9 +39,11 @@ The BadgeKit API also provides endpoints for retrieving, creating, deleting or u
 
 In addition to the API calls you can use to interact with badge data, BadgeKit also sends data to webhook URLs of your choice, so that you can detect and respond to badging events. You can configure a webhook URL within your BadgeKit instance to receive notifications, processing the data BadgeKit sends when such events occur. Examples include a badge being awarded and a badge application being reviewed. Like the API calls, the webhook messages are JSON-structured.
 
+See also the [webhooks](https://github.com/mozilla/badgekit-api/blob/master/docs/webhooks.md) page in the API docs.
+
 ## Authentication
 
-Calls to the BadgeKit API endpoints and webhooks must be signed using a JWT token, with the secret for your BadgeKit instance. See [Authorization](https://github.com/mozilla/badgekit-api/blob/update-docs/docs/authorization.md) for further details and the guides in this wiki for examples.
+Calls to the BadgeKit API endpoints and webhooks must be signed using a JWT token, with the secret for your BadgeKit instance. See [Authorization](https://github.com/mozilla/badgekit-api/blob/master/docs/authorization.md) for further details and the guides in this wiki for examples.
 
 ## Installation
 
