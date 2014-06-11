@@ -277,16 +277,12 @@ The `award` webhook allows you to carry out any follow-up tasks you wish to impl
 
 See the [webhooks](https://github.com/mozilla/badgekit-api/blob/master/docs/webhooks.md) page in the repo docs for more detail.
 
-## BadgeKit Guide Task List
-
-More API guides are on the way:
+## BadgeKit Guide List
 
 - [x] [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges)
 - [x] [Submitting Applications](https://github.com/mozilla/badgekit-api/wiki/Submitting-Applications) - _with evidence_
 - [x] [Application Review Webhooks](https://github.com/mozilla/badgekit-api/wiki/Application-Review-Webhooks) - _responding to application reviews being submitted_
 - [x] [Awarding Badges](https://github.com/mozilla/badgekit-api/wiki/Awarding-Badges) - _issuing by creating badge instances, optionally on earner acceptance_
 - [x] [Badge Issued Webhooks](https://github.com/mozilla/badgekit-api/wiki/Badge-Issued-Webhooks) - _responding to badges being awarded_
-- [ ] Handling Claim Codes
-- [ ] Processing Systems, Issuers, Programs
 
-See issue [#72](https://github.com/mozilla/badgekit-api/issues/72) for updates on our progress with API guides.
+The in-app [docs](https://github.com/mozilla/badgekit-api/tree/master/docs) now cover all of the API endpoints, with the above guides providing a more detailed overview of carrying out typical badging processes. Please get in touch with suggestions for areas you think would benefit from more material!
