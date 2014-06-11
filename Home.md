@@ -52,19 +52,19 @@ For a detailed overview of installing the BadgeKit API in conjunction with the B
 To install and run the BadgeKit API on its own:
 
 * Clone the code in this repo to your own server.
-* Create a database.
-* Use `schema.sql` in the BadgeKit API root directory to create the database tables.
-* Insert an issuer system entry in your database, e.g. `INSERT INTO systems (slug, name) VALUES ('badgekit', 'Your System');`
 * Set the configuration details, e.g.
 ```sh
-DB_HOST=localhost
-DB_NAME=badgekitapi
-DB_PASSWORD=yourpassword
-DB_USER=root
-MASTER_SECRET=yoursecret
-PORT=8080
+export DB_HOST=localhost
+export DB_NAME=badgekitapi
+export DB_PASSWORD=yourpassword
+export DB_USER=root
+export MASTER_SECRET=yoursecret
+export PORT=8080
 ```
-The database details should match the one you just created. The master secret is used authenticate communication with your badge admin front-end, which may be the BadgeKit app. If you are using the BadgeKit app, you will need to set the same secret value in the configs for it.
+The master secret is used authenticate communication with your badge admin front-end, which may be the BadgeKit app. If you are using the BadgeKit app, you will need to set the same secret value in the configs for it. You can then source the file using `source env_file`.
+* Create a database (using the name you set in your config).
+* Migrate the data using `bin/db-migrate up` from the BadgeKit API root directory.
+* Insert an issuer system entry in your database, e.g. `INSERT INTO systems (slug, name) VALUES ('badgekit', 'Your System');`
 
 ## Resources
 
@@ -85,4 +85,4 @@ See also the following resources:
 
 __We will be continually adding more detailed guides to using the API endpoints and webhooks - check back for updates!__
 
-You can see an overview of the API endpoints in the repo now: https://github.com/mozilla/badgekit-api/blob/master/docs/api-endpoints.md
+You can see an overview of the API endpoints in the repo, together with request and response samples: https://github.com/mozilla/badgekit-api/blob/master/docs/api-endpoints.md
