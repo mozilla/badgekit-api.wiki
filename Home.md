@@ -37,7 +37,13 @@ The BadgeKit API also provides endpoints for retrieving, creating, deleting or u
 
 ## Webhooks
 
-In addition to the API calls you can use to interact with badge data, BadgeKit also sends data to webhook URLs of your choice, so that you can detect and respond to badging events. You can configure a webhook URL within your BadgeKit instance to receive notifications, processing the data BadgeKit sends when such events occur. Examples include a badge being awarded and a badge application being reviewed. Like the API calls, the webhook messages are JSON-structured.
+In addition to the API calls you can use to interact with badge data, BadgeKit also sends data to webhook URLs of your choice, so that you can detect and respond to badging events. You can configure a webhook URL within your BadgeKit instance to receive notifications, processing the data BadgeKit sends when such events occur. BadgeKit API will send data to your webhook when the following events occur:
+
+* a badge is awarded
+* a badge application is reviewed
+* a badge instance is revoked. 
+
+Like the API calls, the webhook messages are JSON-structured.
 
 See also the [webhooks](https://github.com/mozilla/badgekit-api/blob/master/docs/webhooks.md) page in the API docs.
 
