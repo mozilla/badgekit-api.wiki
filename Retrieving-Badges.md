@@ -16,6 +16,7 @@ __The initial API guides will use node.js examples to demonstrate the key proces
  * [Retrieving badges within a Program](#retrieving-badges-within-a-program)
  * [Retrieving a particular badge](#retrieving-a-particular-badge)
  * [Filtering for archived badges](#filtering-for-archived-badges)
+ * [Pagination](#pagination)
 * [JSON Response](#json-response)
 * [Example](#example)
  * [Badge List](#badge-list)
@@ -346,6 +347,15 @@ You can optionally supply an `archived` parameter to the badge retrieval request
 
 //return all regardless of archived status
 "/systems/system-slug/badges?archived=any"
+```
+
+## Pagination
+
+You can also supply optional pagination parameters to your request:
+
+```js
+//count per page and page number to return
+"/systems/system-slug/badges?page=2&count=5"
 ```
 
 _You will of course need to alter your path for Issuer and Program badges if necessary._
