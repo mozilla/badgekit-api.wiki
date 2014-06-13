@@ -261,7 +261,9 @@ If you want to understand more about the assessment process, see [Assessment wit
 
 In addition to a range of `GET`, `POST` and `PUT` requests to interact with the data, the API also sends notifications to a webhook URL of your choice. You can configure a webhook by adding a record to the `webhooks` table in the database, including the URL and a secret you will use to decode the data.
 
-BadgeKit sends notification to your webhook URL when an application review is submitted and when a badge is issued. If you are using the assessment process (i.e. letting earners submit applications plus evidence to apply for badges, then reviewing those applications), both the `review` and `award` actions will be relevant to you. If you are issuing badges without assessment (e.g. via claim code or directly to email), only the `award` action will be relevant.
+BadgeKit sends notification to your webhook URL when an application review is submitted, when a badge is issued and when a badge is revoked. If you are using the assessment process (i.e. letting earners submit applications plus evidence to apply for badges, then reviewing those applications), both the `review` and `award` actions will be relevant to you. If you are issuing badges without assessment (e.g. via claim code or directly to email), only the `award` action will be relevant.
+
+_The `revoke` webhook fires when an issued badge is revoked - see the [webhooks](https://github.com/mozilla/badgekit-api/blob/master/docs/webhooks.md) page in the docs for more._
 
 ### Review
 
