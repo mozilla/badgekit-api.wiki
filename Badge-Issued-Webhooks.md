@@ -120,6 +120,8 @@ BadgeKit API is designed to let you choose an issuing flow that suits your own c
 
 *In this guide we will demonstrate these parts of the process.
 
+_Note that a badge instance can also be revoked, at which point the `revoke` action is sent to the webhook._
+
 ## Webhook Configuration
 
 If you have not done so already, you need to configure a webhook for your BadgeKit instance by inserting a record in the API `webhooks` table. Include the address at which you plan on processing the webhook notification, a secret to carry out authentication and the ID for the system the webhook is associated with. See the following example:
@@ -149,7 +151,7 @@ app.post('/hook', function(req, res) {
 
 ## Badge Actions
 
-The API sends notifications for a few different badging actions, including an application being reviewed and a badge being issued. In the application review webhook guide, we added a switch statement so that the same function could handle more than one of these actions. The `review` hook code is as follows:
+The API sends notifications for a few different badging actions, including an application being reviewed, a badge being issued and a badge being revoked. In the application review webhook guide, we added a switch statement so that the same function could handle more than one of these actions. The `review` hook code is as follows:
 
 ```js
 var action = req.body.action;
