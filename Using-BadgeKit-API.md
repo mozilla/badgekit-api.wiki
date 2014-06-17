@@ -275,7 +275,7 @@ _Note that an approved review is not enough to issue a badge to an earner - you 
 
 The API sends data along with the `award` action when a badge is issued. This occurs when a badge instance is created via the API. The `award` action fires at the webhook when any badge is issued, regardless of whether or not assessment was involved.
 
-The `award` webhook allows you to carry out any follow-up tasks you wish to implement with the earner, for example offering to let them push a new badge to a backpack.
+The `award` webhook allows you to carry out any follow-up tasks you wish to implement with the earner, for example offering to let them push a new badge to a backpack. BadgeKit will NOT contact the earner when you issue them a badge, instead the API sends notification to your webhook so that you can handle the earner interaction yourself.
 
 See the [webhooks](https://github.com/mozilla/badgekit-api/blob/master/docs/webhooks.md) page in the repo docs for more detail.
 
