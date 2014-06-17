@@ -78,6 +78,8 @@ The API returns `status` and `instance` objects when a badge instance is success
 }
 ```
 
+__When you create a badge instance for an earner email address, BadgeKit will NOT communicate with the earner. Instead, the API sends notification to your webhook URL - you can then contact the earner regarding their badge.__
+
 ### Processing an Application
 
 #### Application Processed Request Endpoints
