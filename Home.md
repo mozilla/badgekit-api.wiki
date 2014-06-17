@@ -45,6 +45,8 @@ In addition to the API calls you can use to interact with badge data, BadgeKit a
 
 Like the API calls, the webhook messages are JSON-structured.
 
+__Note that when you issue a badge to an earner email address, BadgeKit will not carry out any communication with the earner. Instead, the API sends notification to the webhook - you can then contact the earner in a way that suits your own community.__
+
 See also the [webhooks](https://github.com/mozilla/badgekit-api/blob/master/docs/webhooks.md) page in the API docs.
 
 ## Authentication
