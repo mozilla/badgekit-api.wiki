@@ -23,6 +23,7 @@ __The initial API guides will use node.js examples to demonstrate the key proces
 * [Accepting Badges](#accepting-badges)
 * [Creating a Badge Instance](#creating-a-badge-instance)
  * [Making a Request](#making-a-request)
+   * [Issuing Multiple Badges](#issuing-multiple-badges)
  * [Processing the Application](#processing-the-application)
 * [Award Hook](#award-hook)
 
@@ -372,6 +373,26 @@ postRequest.end();
 We check the `status` is `created` and output a confirmation to the user - here is the simple page with a little CSS added:
 
 ![Badge Accepted](https://cloud.githubusercontent.com/assets/6666370/2976937/9b2e1574-dba5-11e3-8c2e-c47738b6093a.png)
+
+#### Issuing Multiple Badges
+
+Note that you can issue a particular badge to multiple earner email addresses at one time using the bulk issuing route:
+
+```bash
+POST /systems/system-slug/badges/badge-slug/instances/bulk
+POST /systems/system-slug/issuers/issuer-slug/badges/badge-slug/instances/bulk
+POST /systems/system-slug/issuers/issuer-slug/programs/program-slug/badges/badge-slug/instances/bulk
+```
+
+Your post data should include an array of the earner email addresses you are awarding the badge to:
+
+```js
+var awardData = qs.stringify({
+	emails: ['earner@example.org', 'another@example.org'] 
+});
+```
+
+The API will only create instances for email addresses that do not already have an awarded instance of the badge. Any duplicate email addresses will only be awarded the badge once. The API responds to calls at the bulk issuing route with an array of the created badge instances.
 
 ### Processing the Application
 
