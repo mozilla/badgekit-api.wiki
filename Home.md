@@ -21,7 +21,6 @@ You can use whichever elements of BadgeKit suit your own community's needs. Here
 * issue a badge
 * filter data by system, issuer and program
 * update badge or application data
-* retrieve claim codes for a badge
 
 _If you use the BadgeKit Web app, it will call on some of the API endpoints when you interact with the app user interface, for example when you publish a badge._
 
@@ -41,7 +40,7 @@ In addition to the API calls you can use to interact with badge data, BadgeKit a
 
 * a badge is awarded
 * a badge application is reviewed
-* a badge instance is revoked. 
+* a badge instance is revoked
 
 Like the API calls, the webhook messages are JSON-structured.
 
@@ -74,6 +73,20 @@ The master secret is used authenticate communication with your badge admin front
 * Migrate the data using `bin/db-migrate up` from the BadgeKit API root directory.
 * Insert an issuer system entry in your database, e.g. `INSERT INTO systems (slug, name) VALUES ('badgekit', 'Your System');`
 
+## Next Steps
+
+Once you have the BadgeKit API and Web app up and running, you will still need to carry out a few steps - depending on your requirements.
+
+* configure your webhook
+ * _you will need this to detect badges being issued and contact your earners_
+* list badges on your site
+* accept earner applications on your site
+ * _forwarding application data to the API_
+* issue badges
+ * _even if you use BadgeKit to approve earner badge applications, you still need to issue the badges (i.e. create badge instances)_
+* communicate with your earners
+ * _BadgeKit will not contact your earners in any way_
+
 ## Resources
 
 To get started with the API, see these initial guides:
@@ -86,11 +99,8 @@ To get started with the API, see these initial guides:
 
 See also the following resources:
 * [API Introduction](https://github.com/mozilla/openbadges-badgekit/wiki/BadgeKit-API-Introduction)
-* [BadgeKit Introduction](https://wiki.mozilla.org/Badges/badgekit)
 * [Assessment with BadgeKit](https://github.com/mozilla/openbadges-badgekit/wiki/Assessment-with-BadgeKit)
 * [BadgeKit Help and FAQs](https://badgekit.org/help)
 * [Glossary](https://github.com/mozilla/openbadges-badgekit/wiki/Glossary)
-
-__We will be continually adding more detailed guides to using the API endpoints and webhooks - check back for updates!__
 
 You can see an overview of the API endpoints in the repo, together with request and response samples: https://github.com/mozilla/badgekit-api/blob/master/docs/api-endpoints.md
