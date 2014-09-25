@@ -19,7 +19,7 @@ __The initial API guides will use node.js examples to demonstrate the key proces
 * [Webhooks](#webhooks)
  * [Review](#review)
  * [Award](#award)
-* [BadgeKit Guide Task List](#badgekit-guide-task-list)
+* [BadgeKit Guide List](#badgekit-guide-list)
 
 ## Before you start
 
