@@ -1,8 +1,8 @@
-You can use the BadgeKit API to implement badging processes in your own sites and applications. Whether you're using the BadgeKit Web app or your own admin interface, you can use the BadgeKit API endpoints to interact with badge data and receive notification of events by configuring your own webhooks. This guide will begin to show you how you can utilize the BadgeKit API in your own sites.
+You can use the BadgeKit API to implement badging processes in your own sites and applications. Whether you're using the BadgeKit Web app or your own admin interface, you can use the BadgeKit API endpoints to interact with badge data - and receive notification of events - by configuring your webhook. This guide will begin to show you how you can utilize the BadgeKit API in your own sites.
 
 The pages in this wiki provide tutorial-style material on using the API. For a basic reference outlining the API endpoints and data, see the [docs](https://github.com/mozilla/badgekit-api/tree/master/docs).
 
-__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we hope to add to the guides with examples for other languages/ platforms.__
+__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site.__
 
 ## Contents
 
@@ -28,11 +28,11 @@ Before you start using this guide, you should first have a working installation 
 * [BadgeKit Self-Hosting Guide](https://github.com/mozilla/openbadges-badgekit/wiki/BadgeKit-Self-Hosting-Guide) _Includes detailed instructions for setting up both BadgeKit API and Web app._
 * [BadgeKit API](https://github.com/mozilla/badgekit-api/wiki)
 
-You will need the master secret you set during your BadgeKit API installation to access the endpoints and to receive notifications via your webhook URL.
+__You will need the master secret you set during your BadgeKit API installation to access the endpoints and to receive notifications via your webhook URL.__
 
 ### References
 
-If you look at the [BadgeKit Web app dependencies](https://github.com/mozilla/openbadges-badgekit/blob/master/package.json), you will see [badgekit-api-client](https://github.com/mozilla/badgekit-api-client) is in there. The app uses this client to access the API, so it's worth checking out for an indicator of how you can use node.js to work with BadgeKit in your own site.
+If you look at the [BadgeKit Web app dependencies](https://github.com/mozilla/openbadges-badgekit/blob/master/package.json), you will see [badgekit-api-client](https://github.com/mozilla/badgekit-api-client) is in there. The app uses this client to access the API, so it's worth checking out if you're using node.js to work with BadgeKit in your own site.
 
 ## Preparation
 
@@ -71,17 +71,17 @@ Using this setup, running `foreman start` will start your app running at port 50
 
 Before we get stuck into the details of making an API call, let's take a moment to explain the admin levels that are built into BadgeKit. You may have noticed that the BadgeKit API database has tables for `systems`, `issuers` and `programs`. These are entirely optional levels of admin we built into the data following experiences with real-world badging systems. You do not need to use these in your own sites - as long as you have a `system` entry in your BadgeKit API database, your badges can simply be associated with that system. If you do choose to use the other admin levels, here is how they work:
 
-* a `system` may involve multiple `issuers`
-* an `issuer` may involve multiple `programs`
-* a `program` may involve multiple badges.
+* a `system` may include multiple `issuers`
+* an `issuer` may include multiple `programs`
+* a badge can belong to a `system`, `issuer` or `program`
 
-These are designed to accommodate the fact that a badging system could be an umbrella organization such as a city-wide educational authority, with multiple smaller organizations issuing badges (e.g. schools, libraries etc) and multiple educational programs awarding badges, for example on particular subjects or disciplines.
+These levels are designed to accommodate the fact that a badging system could be an umbrella organization such as a city-wide educational authority, with multiple smaller organizations issuing badges (e.g. schools, libraries etc) and multiple educational programs awarding badges, for example on particular subjects or disciplines.
 
 However you choose to organize your admin levels, each time you make a call to the API you will need to specify them. The simplest API calls require at least the name of a system, and you can optionally include issuer and program names to filter the data returned.
 
 ## Example - Retrieve badge data
 
-The API endpoints provide the ability to administer all information related to your published badges. A range of `GET`, `POST` and `PUT` requests give you control over your badge and assessment data. Additionally, the API sends notifications to your [webhooks](#webhooks) so that you can respond to badge issuing events. _The API is not designed to store earner information so that you can retain control over the data for your community._
+The API endpoints provide the ability to administer all information related to your published badges. A range of `GET`, `POST` and `PUT` requests give you control over your badge and assessment data. Additionally, the API sends notifications to your [webhook](#webhooks) so that you can respond to badge issuing events. _The API is not designed to store earner information - so that you retain control over the data for your community._
 
 To make the request and sign it in node, we create the following variables:
 
@@ -107,7 +107,7 @@ var claimData = {
 };
 ```
 
-We use the `HS256` algorithm, with `master` as the key and the current time plus 60 seconds as the expiry time for this token. You should of course alter `GET` to `POST` or `PUT` for posting or updating data rather than fetching it. Include the path for the endpoint you need - this example is to retrieve all badges in the `badgekit` system (alter it if your system has a different name - it should be whatever you entered in the `system` database table as `slug`). Finally, you should set the secret to the master secret value you chose when you configured your BadgeKit API.
+We use the `HS256` algorithm, with `master` as the key and the current time plus 60 seconds as the expiry time for this token. You will need to alter `GET` to `POST` or `PUT` for posting or updating data rather than fetching it. Include the path for the endpoint you need - this example is to retrieve all badges in the `badgekit` system (alter it if your system has a different name - it should be whatever you entered in the `system` database table as `slug`). Finally, you should set the secret to the master secret value you chose when you configured your BadgeKit API.
 
 We will sign the data and include the resulting token when we make the request.
 
@@ -255,13 +255,13 @@ res.send("badge: <img src='"+JSON.parse(badgeData).badge.imageUrl+"'/>");
 
 This is a simplistic example, but you can hopefully begin to see how you can use the API to interact with badge data.
 
-If you want to understand more about the assessment process, see [Assessment with BadgeKit](https://github.com/mozilla/openbadges-badgekit/wiki/Assessment-with-BadgeKit).
-
 ## Webhooks
 
 In addition to a range of `GET`, `POST` and `PUT` requests to interact with the data, the API also sends notifications to a webhook URL of your choice. You can configure a webhook by adding a record to the `webhooks` table in the database, including the URL and a secret you will use to decode the data.
 
 BadgeKit sends notification to your webhook URL when an application review is submitted, when a badge is issued and when a badge is revoked. If you are using the assessment process (i.e. letting earners submit applications plus evidence to apply for badges, then reviewing those applications), both the `review` and `award` actions will be relevant to you. If you are issuing badges without assessment (e.g. via claim code or directly to email), only the `award` action will be relevant.
+
+If you want to understand more about the assessment process, see [Assessment with BadgeKit](https://github.com/mozilla/openbadges-badgekit/wiki/Assessment-with-BadgeKit).
 
 _The `revoke` webhook fires when an issued badge is revoked - see the [webhooks](https://github.com/mozilla/badgekit-api/blob/master/docs/webhooks.md) page in the docs for more._
 
@@ -275,7 +275,7 @@ _Note that an approved review is not enough to issue a badge to an earner - you 
 
 The API sends data along with the `award` action when a badge is issued. This occurs when a badge instance is created via the API. The `award` action fires at the webhook when any badge is issued, regardless of whether or not assessment was involved.
 
-The `award` webhook allows you to carry out any follow-up tasks you wish to implement with the earner, for example offering to let them push a new badge to a backpack. BadgeKit will NOT contact the earner when you issue them a badge, instead the API sends notification to your webhook so that you can handle the earner interaction yourself.
+The `award` webhook allows you to carry out any follow-up tasks you wish to implement with the earner, for example offering to let them push a new badge to a backpack. BadgeKit will __NOT__ contact the earner when you issue them a badge, instead the API sends notification to your webhook so that you can handle the earner interaction yourself.
 
 See the [webhooks](https://github.com/mozilla/badgekit-api/blob/master/docs/webhooks.md) page in the repo docs for more detail.
 
@@ -287,4 +287,4 @@ See the [webhooks](https://github.com/mozilla/badgekit-api/blob/master/docs/webh
 - [x] [Awarding Badges](https://github.com/mozilla/badgekit-api/wiki/Awarding-Badges) - _issuing by creating badge instances, optionally on earner acceptance_
 - [x] [Badge Issued Webhooks](https://github.com/mozilla/badgekit-api/wiki/Badge-Issued-Webhooks) - _responding to badges being awarded_
 
-The in-app [docs](https://github.com/mozilla/badgekit-api/tree/master/docs) now cover all of the API endpoints, with the above guides providing a more detailed overview of carrying out typical badging processes. Please get in touch with suggestions for areas you think would benefit from more material!
+The in-app [docs](https://github.com/mozilla/badgekit-api/tree/master/docs) cover all of the API endpoints, with the above guides providing a more detailed overview of carrying out typical badging processes. 
