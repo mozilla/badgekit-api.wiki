@@ -38,7 +38,7 @@ Each BadgeKit instance must have at least one __system__ defined in the database
 
 Badges can be associated with a __system__, __issuer__ or __program__.
 
-Since these admin levels are built into BadgeKit, you can use them to filter and target your API calls. For example, you could retrieve the active badges for a particular program within a particular issuer, within a particular system and so on.
+Since these admin levels are built into BadgeKit, you can use them to filter and target your API calls. For example, you could retrieve the active badges for a particular __program__ within a particular __issuer__, within a particular __system__ and so on.
 
 The BadgeKit API also provides endpoints for retrieving, creating, deleting or updating __issuers__ and __programs__.
 
