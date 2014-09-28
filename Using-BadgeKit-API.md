@@ -50,7 +50,7 @@ npm install jws
 
 We will also be using `express` - if you are starting a new node app to use with the BadgeKit API you may wish to follow the steps in this guide: [Getting Started with Node.js on Heroku](https://devcenter.heroku.com/articles/getting-started-with-nodejs) - _you can use this as a guide even if you aren't using Heroku, just omit the steps related specifically to Heroku for a local setup, which you can later push to an online service of your choice._
 
-__The code in this guide can be used in a standard node.js setup - if you have a "Hello World" app after following the tutorial linked above, you can add your code to that:__
+___The code in this guide can be used in a standard node.js setup - if you have a "Hello World" app after following the tutorial linked above, you can add your code to that:___
 
 ```js
 var express = require("express");
@@ -83,7 +83,7 @@ However you choose to organize your admin levels, each time you make a call to t
 
 The API endpoints provide the ability to administer all information related to your published badges. A range of `GET`, `POST` and `PUT` requests give you control over your badge and assessment data. Additionally, the API sends notifications to your [webhook](#webhooks) so that you can respond to badge issuing events. _The API is not designed to store earner information - so that you retain control over the data for your community._
 
-To make the request and sign it in node, we create the following variables:
+To make the request and sign it in node, we will use `http` and `jws`:
 
 ```js
 var http = require("http");
@@ -145,7 +145,7 @@ var requestOptions = {
 };
 ```
 
-Alter the `host` value to reflect the location of your BadgeKit API (_not including "http" or "https"_). The path and method must match the values you included in your claim data or authentication will fail. In the last line we sign the claim data and include the token in the `Authorization` header for the request.
+Alter the `host` value to reflect the location of your BadgeKit API (_not including "http" or "https"_). __The path and method must match the values you included in your claim data or authentication will fail.__ In the last line we sign the claim data and include the token in the `Authorization` header for the request.
 
 ### Making a request
 
@@ -162,7 +162,7 @@ var apiRequest = http.request(requestOptions, function(apiResult) {
 
 ### Processing the results
 
-You can now do what you want with the returned JSON data. The following example shows how you can write data to the page in an express app:
+You can now do what you want with the returned JSON data. The following example shows how you could write data to the page:
 
 ```js
 app.get('/', function(req, res) {
@@ -247,7 +247,9 @@ The following demonstrates the returned JSON structure for a single badge:
 }
 ```
 
-You could then parse the data within the badge, for example writing the badge image into an HTML element:
+___Note that the badge data in BadgeKit contains a few additional items when compared to the standard badge class structure outlined in the [assertion](https://github.com/mozilla/openbadges-specification/blob/master/Assertion/latest.md) specification.___
+
+You could now parse the data within the badge, for example writing the badge image into an HTML element:
 
 ```js
 res.send("badge: <img src='"+JSON.parse(badgeData).badge.imageUrl+"'/>");
