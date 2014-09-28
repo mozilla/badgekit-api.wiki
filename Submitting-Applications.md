@@ -34,6 +34,8 @@ POST /systems/:slug/issuers/:slug/badges/:slug/applications
 POST /systems/:slug/issuers/:slug/programs/:slug/badges/:slug/applications
 ```
 
+See the [API docs](https://github.com/mozilla/badgekit-api/blob/master/docs/assessment.md#submit-an-application) for more detail on the endpoints.
+
 ### Expected Post Data Example
 
 ```json
@@ -294,6 +296,8 @@ We retrieve the slug from the hidden form field value we included. This path app
 /systems/system-slug/issuers/issuer-slug/badges/badge-slug/applications
 /systems/system-slug/issuers/issuer-slug/programs/program-slug/badges/badge-slug/applications
 ```
+
+See the [API docs](https://github.com/mozilla/badgekit-api/blob/master/docs/assessment.md#submit-an-application) for more detail on the endpoints.
 
 Now we need to build the earner application data into a JSON string, which we will sign and post to the API. The following structure packages the application data from the form into a string:
 
