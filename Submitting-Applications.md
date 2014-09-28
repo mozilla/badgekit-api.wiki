@@ -2,7 +2,7 @@ In this guide we will work through the process of submitting an earner applicati
 
 You do not have to use an assessment process with your BadgeKit implementation, but it is supported if you do need it. For an explanation of how assessment works in BadgeKit, see [Assessment with BadgeKit](https://github.com/mozilla/openbadges-badgekit/wiki/Assessment-with-BadgeKit). The repo [docs](https://github.com/mozilla/badgekit-api/blob/master/docs/assessment.md) also include an overview of the endpoints for assessment.
 
-__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. If you're using other languages/ platforms, you should be able to see how you can use BadgeKit to deliver your implementation.__
+__The API guides use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. If you're using other languages/ platforms, you should be able to see how you can use BadgeKit to deliver your implementation.__
 
 ## Contents
 
