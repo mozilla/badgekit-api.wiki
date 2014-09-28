@@ -2,7 +2,7 @@ This guide will demonstrate how you can configure a [webhook](https://github.com
 
 For an explanation of how assessment works in BadgeKit, see [Assessment with BadgeKit](https://github.com/mozilla/openbadges-badgekit/wiki/Assessment-with-BadgeKit).
 
-__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
+__The API guides use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. If you're using other languages/ platforms, you should be able to see how you can use BadgeKit to deliver your implementation.__
 
 ## Contents
 
@@ -23,7 +23,7 @@ Below is a detailed guide to using the API in the context of a node.js app - her
 
 ### Config
 
-To receive data at a webhook URL, you first need to add it to your BadgeKit API database, in the `webhooks` table.
+To receive data at a webhook URL, you first need to add it to your BadgeKit API database, in the `webhooks` table. You need an entry including your webhook URL and a secret you will use to decode the data sent there from the API.
 
 ### Authentication
 
@@ -140,7 +140,7 @@ You can allow people to earn the badges you publish via BadgeKit in various ways
 
 When a reviewer assesses a pending application and submits their review, your site can receive notification of this event. This allows you to communicate with the earner, informing them whether or not their application was successful and optionally forwarding feedback from the reviewer. You can configure how you deliver the information (i.e. via your site or via email) to suit your own community.
 
-__Note that when an application is assessed as meeting the criteria for a badge, in which case the application status is `approved`, this does not mean that the badge is automatically issued to the earner.__ Instead, your site must create a badge instance following a successful review - optionally after offering the badge to the earner and awaiting their confirmation. This allows you to manage cases where permissions may be required for younger earners. When you do use the API endpoints to create the badge instance, you can receive another notification at your webhook URL. At this point you can follow up with the earner, for example offering to push their new badge to a backpack.
+__Note that when an application is assessed as meeting the criteria for a badge, in which case the application status is `approved`, this does not mean that the badge is automatically issued to the earner.__ Instead, your site must create a badge instance following a successful review - _optionally after offering the badge to the earner and awaiting their confirmation_. This allows you to manage cases where permissions may be required for younger earners. When you do use the API endpoints to create the badge instance, you can receive another notification at your webhook URL. At this point you can follow up with the earner, for example offering to push their new badge to a backpack.
 
 The following represents a typical flow for this process:
 
@@ -159,7 +159,12 @@ Even if you do not plan on using the process as it is outlined above, the code e
 
 ## Configuring a Webhook
 
-Your BadgeKit API instance database contains a `webhooks` table. To receive notification of badging events, insert a record in the table, including the URL at which you are going to process the received data, a secret you will use to decode the data and the ID for the system your webhook is going to be associated with. The following sample SQL demonstrates:
+Your BadgeKit API instance database contains a `webhooks` table. To receive notification of badging events, insert a record in the table, including:
+* the URL at which you are going to process the received data
+* a secret you will use to decode the data
+* the ID for the system your webhook is going to be associated with. 
+
+The following sample SQL demonstrates:
 
 ```sql
 INSERT INTO 'webhooks' ('id', 'url', 'secret', 'systemId') VALUES (null, 'http://issuersite.com/hook', 'asecret', 1);
@@ -176,7 +181,7 @@ app.use(bodyParser.json());
 var crypto = require("crypto");
 ```
 
-You will need these installed (locally or included in a package.json file as dependencies if you're pushing to a service such as Heroku). The following function will receive the webhook data (with a URL ending `hook` listed in the database table):
+You will need these installed (locally or included in a package.json file as dependencies if you're pushing to a service such as Heroku). The following function will receive the webhook data (with a URL ending `/hook` listed in the database table example above):
 
 ```js
 app.post('/hook', function(req, res) {
@@ -273,7 +278,7 @@ switch(action) {
 
 We use a few of the data items sent to the webhook, which includes the `action`, `application`, `review` and `approved` fields. The `application` and `review` objects provide you with various other pieces of information related to the badge application. 
 
-As you will see if you look at the API repo code [reviews](https://github.com/mozilla/badgekit-api/blob/master/app/routes/reviews.js) and [models](https://github.com/mozilla/badgekit-api/blob/master/app/models) code, the review sent to the webhook includes multiple data items - the following is a slightly simplified example of the data the webhook URL may receive for an application review:
+The review sent to the webhook includes multiple data items - the following is a slightly simplified example of the data the webhook URL may receive for an application review:
 
 ```json
 {
@@ -384,8 +389,7 @@ As you will see if you look at the API repo code [reviews](https://github.com/mo
 }
 ```
 
-
-You can choose whichever data items you need to proceed with the earner's application. In the sample code above, we include the badge slug plus earner email in a URL the earner will be able to click on in the email. When this happens you could create a badge instance through the API, at which point another webhook notification will be sent.
+You can choose whichever data items you need to proceed with the earner's application. In the sample code above, we include the badge slug plus earner email, in a URL the earner will be able to click on in the email. When this happens you could create a badge instance through the API, at which point another webhook notification will be sent.
 
 ## Communicating with the Earner
 
