@@ -27,6 +27,8 @@ Below is a detailed guide to using the API in the context of a node.js app - her
 
 To receive data at a webhook URL, you first need to add it to your BadgeKit API database, in the `webhooks` table. You should include the URL you want to use as your webhook and a secret you will use to decode the data received there.
 
+See the [API docs](https://github.com/mozilla/badgekit-api/blob/master/docs/webhooks.md#new-badge-instance-created) for more on the badge issued webhook.
+
 ### Authentication
 
 You can authenticate data received from the API at your webhook URL as follows:
@@ -131,6 +133,8 @@ If you have not done so already, you need to configure a webhook for your BadgeK
 ```sql
 INSERT INTO 'webhooks' ('id', 'url', 'secret', 'systemId') VALUES (null, 'http://issuersite.com/hook', 'asecret', 1);
 ```
+
+See the [API docs](https://github.com/mozilla/badgekit-api/blob/master/docs/webhooks.md#new-badge-instance-created) for more on the badge issued webhook.
 
 The sample node app we have been building requires the following resources:
 
