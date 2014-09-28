@@ -34,6 +34,8 @@ GET /systems/:slug/issuers/:slug/badges
 GET /systems/:slug/issuers/:slug/programs/:slug/badges
 ```
 
+See the [API docs](https://github.com/mozilla/badgekit-api/blob/master/docs/badges.md#retrieve-badge-list) for more detail on the endpoints.
+
 ### Authentication
 
 Requests should be signed by including a JWT token in the Authorization header - see the [Authorization](https://github.com/mozilla/badgekit-api/blob/update-docs/docs/authorization.md) document.
@@ -185,6 +187,8 @@ You can retrieve all badges within a System using the following path:
 "/systems/system-slug/badges"
 ```
 
+See the [API Docs](https://github.com/mozilla/badgekit-api/blob/master/docs/badges.md#retrieve-badge-list) for more details on the endpoint.
+
 The `system-slug` should be the slug for your System, e.g. `badgekit`. 
 
 __Every instance of BadgeKit API needs at least one entry in the`systems` table in order to function - if you are not using the additional admin levels, your requests need only be preceded by the name of your default system.__
@@ -225,6 +229,8 @@ In BadgeKit admin, a System can include multiple Issuers. To retrieve the badges
 "/systems/system-slug/issuers/issuer-slug/badges"
 ```
 
+See the [API Docs](https://github.com/mozilla/badgekit-api/blob/master/docs/badges.md#retrieve-badge-list) for more details on the endpoint.
+
 Again, the system and issuer slug values should match what's in your BadgeKit API database.
 
 Here is a corresponding node.js example:
@@ -263,6 +269,8 @@ In BadgeKit admin, a System can have multiple Issuers and an Issuer can have mul
 "/systems/system-slug/issuers/issuer-slug/programs/program-slug/badges"
 ```
 
+See the [API Docs](https://github.com/mozilla/badgekit-api/blob/master/docs/badges.md#retrieve-badge-list) for more details on the endpoint.
+
 The System, Issuer and Program slug values should match the entries in your BadgeKit API database.
 
 The corresponding node.js example for this endpoint would be as follows:
@@ -300,6 +308,8 @@ You can use BadgeKit API to retrieve the data for a specific badge using the fol
 ```js
 "/systems/system-slug/badges/badge-slug"
 ```
+
+See the [API docs](https://github.com/mozilla/badgekit-api/blob/master/docs/badges.md#retrieve-specific-badge) for more detail on the endpoint.
 
 For a specific badge within an Issuer and/or Program, the path would be adjusted as follows:
 
