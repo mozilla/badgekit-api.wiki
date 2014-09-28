@@ -2,7 +2,7 @@ In this guide we will work through the steps required to retrieve badge data usi
 
 In the below steps we will focus on the detail of retrieving badge data from the API - for a more general introduction to using the API, including an overview of supporting technologies, resources and concepts, see [Using BadgeKit API](https://github.com/mozilla/badgekit-api/wiki/Using-BadgeKit-API). The repo [docs](https://github.com/mozilla/badgekit-api/blob/master/docs/badges.md) also include an overview of the endpoints for retrieving badges.
 
-__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
+__The API guides use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. If you're using other languages/ platforms, you should be able to see how you can use BadgeKit to deliver your implementation.__
 
 ## Contents
 
@@ -169,9 +169,11 @@ Requests should be signed by including a JWT token in the Authorization header -
     ]
 ```
 
+For a more detailed overview, read on.
+
 ## API Requests
 
-BadgeKit API provides various endpoints for retrieving badge data. You can fetch the data for all badges in a System, Issuer or Program (if you are using these admin levels, otherwise you can simply fetch badges from your default System). You can also retrieve data for a particular badge and can filter the results to include (or not) archived badges.
+BadgeKit API provides various endpoints for retrieving badge data. You can fetch the data for all badges in a System, Issuer or Program (if you are using these admin levels, otherwise you can simply fetch badges from your default System). You can also retrieve data for a particular badge and can filter the results to include (or exclude) archived badges.
 
 As with all of the API calls, your requests must be authenticated.
 
@@ -183,7 +185,7 @@ You can retrieve all badges within a System using the following path:
 "/systems/system-slug/badges"
 ```
 
-The `system-slug` should be the slug for your System. 
+The `system-slug` should be the slug for your System, e.g. `badgekit`. 
 
 __Every instance of BadgeKit API needs at least one entry in the`systems` table in order to function - if you are not using the additional admin levels, your requests need only be preceded by the name of your default system.__
 
@@ -358,7 +360,7 @@ You can also supply optional pagination parameters to your request:
 "/systems/system-slug/badges?page=2&count=5"
 ```
 
-_You will of course need to alter your path for Issuer and Program badges if necessary._
+_You can alter your path for Issuer and Program badges if necessary._
 
 ## JSON Response
 
@@ -540,7 +542,7 @@ app.listen(port, function() {
 });
 ```
 
-We will create a home page for the app in which we list all currently available published badges for a system. We will use the API call we used above to retrieve the list of badges and will loop through it, writing the details of each one to the page, including the badge name, image and strapline. 
+We will create a home page for the app in which we list all currently available published badges for a system. We will use the API call shown above to retrieve the list of badges, then we'll loop through it, writing the details of each one to the page, including the badge name, image and strapline. 
 
 We will also accompany each badge with a link to view more details in a second page. In that page we will retrieve the badge slug and query for the details of that particular badge, writing additional details to the page including the earner description and the badge criteria. You can alter the code to retrieve any of the other data items you see in the badge JSON.
 
@@ -656,14 +658,16 @@ app.get('/badge', function(req, res) {
 });
 ```
 
-Inside the function, get the badge slug, which we passed as a parameter from the badge listing above:
+Inside the function, get the badge slug, which we passed as a parameter from the link in the badge listing above:
 
 ```js
 var slug=req.param("slug");
 var badgePath="/systems/badgekit/badges/"+slug;
 ```
 
-We build the path for the badge by adding the slug to the endpoint. Now we can use the same technique as above to create the claim data and request, with the path variable we just defined:
+We build the path for the badge by adding the slug to the endpoint. _This would require an adjustment if you're using the additional admin levels for Issuers and Programs._ 
+
+Now we can use the same technique as above to create the claim data and request, with the path variable we just defined:
 
 ```js
 var claimData = {
@@ -740,6 +744,6 @@ var outputHTML="<html>"+
 	res.send(outputHTML);
 ```
 
-The endpoint for a single badge returns the badge data under `badge` in the JSON, rather than the `badges` array the list of badges was returned in. This time we also loop through the badge criteria, writing them out as a list. We include a link to an `apply` page, which you could use to facilitate earner applications - see [Submitting Applications](https://github.com/mozilla/badgekit-api/wiki/Submitting-Applications) for an overview of how to do that.
+The endpoint for a single badge returns the badge data within the `badge` item in the JSON, rather than the `badges` array the list of badges was returned in. This time we also loop through the badge criteria, writing them out as a list. We include a link to an `apply` page, which you could use to facilitate earner applications - see [Submitting Applications](https://github.com/mozilla/badgekit-api/wiki/Submitting-Applications) for an overview of how to do that based on the example we've built here.
 
 ![Badge Page](https://cloud.githubusercontent.com/assets/6666370/2835227/6c20aed8-cfe6-11e3-84ef-a7568940c71f.png)
