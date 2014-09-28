@@ -2,7 +2,9 @@ In this guide we will work through the process of actually [issuing a badge](htt
 
 For an explanation of how assessment works in BadgeKit, see [Assessment with BadgeKit](https://github.com/mozilla/openbadges-badgekit/wiki/Assessment-with-BadgeKit).
 
-__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
+_If you aren't using assessment, you should still be able to use the guidance below to issue badges via BadgeKit API._
+
+__The API guides use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. If you're using other languages/ platforms, you should be able to see how you can use BadgeKit to deliver your implementation.__
 
 ## Contents
 
@@ -187,6 +189,8 @@ The API returns `status` and `application` objects when an application is succes
 
 Requests should be signed using your BadgeKit API secret and a JWT token in the Authorization header. See the [Authorization](https://github.com/mozilla/badgekit-api/blob/master/docs/authorization.md) doc for more.
 
+For a more detailed overview of awarding a badge by creating a badge instance and marking an application as processed, read on.
+
 ## Badge Issuing Flow
 
 BadgeKit API is designed to let you choose an issuing flow that suits your own community of earners. The following is a typical overview, although you may not need to implement all of these stages in your own situation:
@@ -232,13 +236,13 @@ When an application review assesses an earner as having met the criteria to earn
 http://issuersite.com/accept?badge=a-great-badge&earner=anearner@adomain.com&application=1a2b3c4d5e6f7g8h9i0j
 ```
 
-For simplicity, we will process the data in the node app by retrieving the URL parameters in the `accept` function of our node app. To issue the badge, we need the __badge slug__, __earner email__ and __application slug__. With the badge slug and earner email, we can create a badge instance to represent the specific instance badge awarded to the earner. With the application slug, we will mark the earner's application for the badge as processed. This will stop the application from appearing in the _Applications_ > _Pending_ list in the BadgeKit Web app if you are using it.
+For simplicity, we will process the data in the node app by retrieving the URL parameters in the `accept` function. To issue the badge, we need the __badge slug__, __earner email__ and __application slug__. With the badge slug and earner email, we can create a badge instance to represent the specific instance badge awarded to the earner. With the application slug, we will mark the earner's application for the badge as processed. This will stop the application from appearing in the _Applications_ > _Pending_ list in the BadgeKit Web app if you are using it.
 
 Creating the badge instance and marking the application as processed both involve BadgeKit API endpoints.
 
 ## Creating a Badge Instance
 
-Let's start by creating a badge instance when the earner has chosen to accept the badge. In our node app, we represent the URL included in the earner's email message as follows (ending `accept`):
+Let's start by creating a badge instance when the earner has chosen to accept the badge. In our node app, we represent the URL included in the earner's email message as follows (ending `/accept`):
 
 ```js
 app.get('/accept', function(req, res) {
@@ -396,7 +400,7 @@ The API will only create instances for email addresses that do not already have 
 
 ### Processing the Application
 
-When you create a badge instance, you can then mark the application in the API database as processed. If you use the BadgeKit Web app, you will notice that pending applications persist even after review - applications continue to appear until they are marked as processed. Notice that in the above code we included the following line:
+Now we've created the badge instance, but we still have to mark the application in the API database as processed. If you use the BadgeKit Web app, you will notice that pending applications persist even after review - applications continue to appear until they are marked as processed. Notice that in the above code we included the following line:
 
 ```js
 processApplication(badgeSlug, application);
