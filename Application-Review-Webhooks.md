@@ -21,6 +21,8 @@ __The API guides use node.js examples to demonstrate the key processes you need 
 
 Below is a detailed guide to using the API in the context of a node.js app - here's the short version!
 
+See the [API docs](https://github.com/mozilla/badgekit-api/blob/master/docs/webhooks.md#new-application-review-submitted) for more detail on the webhook.
+
 ### Config
 
 To receive data at a webhook URL, you first need to add it to your BadgeKit API database, in the `webhooks` table. You need an entry including your webhook URL and a secret you will use to decode the data sent there from the API.
