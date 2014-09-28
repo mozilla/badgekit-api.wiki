@@ -394,6 +394,8 @@ POST /systems/system-slug/issuers/issuer-slug/badges/badge-slug/instances/bulk
 POST /systems/system-slug/issuers/issuer-slug/programs/program-slug/badges/badge-slug/instances/bulk
 ```
 
+See the [API docs](https://github.com/mozilla/badgekit-api/blob/master/docs/issuing.md) for more on the bulk issuing endpoints.
+
 Your post data should include an array of the earner email addresses you are awarding the badge to:
 
 ```js
