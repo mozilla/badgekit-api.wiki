@@ -136,6 +136,8 @@ Data sent to the webhook on application review includes the `action`, `applicati
 }
 ```
 
+For a more detailed overview of handling the application review webhook, read on.
+
 ## Application Reviews
 
 You can allow people to earn the badges you publish via BadgeKit in various ways, one of which involves applications. With this approach, as an issuer, you can list available badges on your site, allowing potential earners to submit applications, supplying supporting evidence. If you're using the BadgeKit Web app, submitted applications will appear in the _Applications > Pending_ section. 
