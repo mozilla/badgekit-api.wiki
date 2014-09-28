@@ -1,8 +1,8 @@
-In this guide we will work through the process of submitting an earner application for a badge with BadgeKit API. You may first want to use the guide to [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges), in which we list all available badges in a simple node.js app, letting users click through to a more detailed page on each individual badge. In that guide, we added a button linking to an `apply` page for each badge - you can use that as the basis for what we do here.
+In this guide we will work through the process of submitting an earner application for a badge with BadgeKit API. The example code will build on the code we used in [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges), where we listed all available badges in a simple node.js app, letting users click through to a more detailed page on each individual badge. In that guide, we added a button linking to an `apply` page for each badge - you can use that as the basis for what we do here.
 
-For an explanation of how assessment works in BadgeKit, see [Assessment with BadgeKit](https://github.com/mozilla/openbadges-badgekit/wiki/Assessment-with-BadgeKit). The repo [docs](https://github.com/mozilla/badgekit-api/blob/master/docs/assessment.md) also include an overview of the endpoints for assessment.
+You do not have to use an assessment process with your BadgeKit implementation, but it is supported if you do need it. For an explanation of how assessment works in BadgeKit, see [Assessment with BadgeKit](https://github.com/mozilla/openbadges-badgekit/wiki/Assessment-with-BadgeKit). The repo [docs](https://github.com/mozilla/badgekit-api/blob/master/docs/assessment.md) also include an overview of the endpoints for assessment.
 
-__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
+__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. If you're using other languages/ platforms, you should be able to see how you can use BadgeKit to deliver your implementation.__
 
 ## Contents
 
@@ -151,9 +151,11 @@ The API returns the `status` and `application` objects when an application is su
 }
 ```
 
+For a more detailed overview, read on.
+
 ## Badge Applications
 
-When an earner applies for a badge, depending on the badge, they may be required to include evidence supporting their application. They must also submit an email address to be associated with the badge if they are awarded it. If you're using the BadgeKit Web app in conjunction with the API, you will be able to view pending badge applications in there, accessing evidence submitted by applicants and submitting application reviews, which can include feedback to send to the earner.
+When an earner applies for a badge, depending on the badge, they may be required to include evidence supporting their application - this will typically relate to the criteria for the badge. You will also need the earner email address which will be associated with the badge if they are awarded it. If you're using the BadgeKit Web app in conjunction with the API, you will be able to view pending badge applications in there, accessing evidence submitted by applicants and submitting application reviews, which can include feedback to send to the earner.
 
 The simple example we work through here will present the potential earner with a Web form including a text-field for their email address and a text-area in which they can include a summary of their application evidence. We will forward the earner application to the API, writing out a status update to the earner indicating whether or not their application has been submitted. When successfully submitted, the application will appear in the BadgeKit API database `applications` table, with an associated record in the `evidence` table.
 
@@ -191,7 +193,7 @@ var bodyParser = require('body-parser');
 app.use(bodyParser.json());
 ```
 
-We will create and handle the `apply` page (linked to from badge listings in the Retrieving Badges guide) as follows:
+We will create and handle the `apply` page as follows:
 
 ```js
 //APPLY PAGE
@@ -200,13 +202,19 @@ app.get('/apply', function(req, res) {
 });
 ```
 
-As with the pages we created for each badge, we will pass the badge slug as a parameter, for example:
+Remember that we included the following link in the badge detail page in last guide:
+
+```js
+outputHTML+="<a href='apply?slug="+badgeData.slug+"'>Apply</a>";
+```
+
+We pass the badge slug for demonstration, for example:
 
 ```
 apply?slug=your-badge-slug
 ```
 
-Let's also pass the badge name:
+Let's extend this a little by also passing the badge name:
 
 ```
 apply?slug=your-badge-slug&name=Your%20Badge%20Name
@@ -255,7 +263,7 @@ res.send("<html>"+
 );
 ```
 
-We include the badge name visibly within the page so that the earner knows they are applying for the correct badge. The form includes a hidden field with the badge slug so that we can include it when submitting the application to the API. It also includes a text-area for evidence and a text-field for the earner email address. We will use the input field names when we build the data to send to the API. We submit the form to a page named `sendApp`, posting the form data there - we will communicate with BadgeKit API in that page.
+We include the badge name visibly within the page (in the `title` and `h1` elements) so that the earner knows they are applying for the correct badge. The form also includes a hidden field with the badge slug in it, so that we can access it when submitting the application to the API. It also includes a text-area for evidence and a text-field for the earner email address. We will use the input field names when we build the data to send to the API. We submit the form to a page named `sendApp`, posting the form data there - we will communicate with BadgeKit API in that page.
 
 In your own site you may wish to include more supporting information about the badge in the application page. You can retrieve this information using the techniques we outlined in the [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges) guide, displaying whatever parts of the badge data you want earners to see when they submit an application. _You may also wish to capture more detailed information and to carry out validation on the submitted data._
 
@@ -611,5 +619,3 @@ Note that if a reviewer approves a badge application, this does not meant that t
  * _e.g. offering to push new badge to backpack_
 
 *See [Application Review Webhooks](https://github.com/mozilla/badgekit-api/wiki/Application-Review-Webhooks) for an overview of receiving the webhook data when an application review is submitted to BadgeKit.
-
-__Guides to the remaining processes are on their way!__
