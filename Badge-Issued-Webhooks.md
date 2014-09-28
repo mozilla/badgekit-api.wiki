@@ -2,7 +2,7 @@ In this guide we will demonstrate how you can respond to a badge being issued in
 
 For an explanation of how assessment works in BadgeKit, see [Assessment with BadgeKit](https://github.com/mozilla/openbadges-badgekit/wiki/Assessment-with-BadgeKit).
 
-__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. Over time we will add to the guides with examples for other languages/ platforms.__
+__The API guides use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. If you're using other languages/ platforms, you should be able to see how you can use BadgeKit to deliver your implementation.__
 
 ## Contents
 
@@ -25,7 +25,7 @@ Below is a detailed guide to using the API in the context of a node.js app - her
 
 ### Config
 
-To receive data at a webhook URL, you first need to add it to your BadgeKit API database, in the `webhooks` table.
+To receive data at a webhook URL, you first need to add it to your BadgeKit API database, in the `webhooks` table. You should include the URL you want to use as your webhook and a secret you will use to decode the data received there.
 
 ### Authentication
 
@@ -101,6 +101,8 @@ Data sent to the webhook when a badge is issued includes the `action`, `uid`, `b
     "comment": null
 }
 ```
+
+For a more detailed overview of handling the badge issued webhook, read on.
 
 ## Badge Issuing Flow
 
@@ -355,6 +357,4 @@ You can then implement any processes you need at the URL you included in the ema
 
 ## Next Steps
 
-The `award` webhook represents the final stage in the process of using BadgeKit API to facilitate earner applications for badges through an issuer site. If you are using the BadgeKit Web app, it handles some parts of the process (creating badges, storing applications, submitting reviews). By using the endpoints in conjunction with this functionality, you can implement all of the parts in a typical badge issuing system.
-
-__Coming next: a guide to using claim codes with BadgeKit, including the `claim` webhook.__
+The `award` webhook represents the final stage in the process of using BadgeKit API to facilitate earner applications for badges through an issuer site. If you are using the BadgeKit Web app, it handles some parts of the process (creating badges, storing applications, submitting reviews). By using the endpoints in conjunction with this functionality, you can implement all of the parts in a typical badge issuing system - with you in control over interaction with your earners and BadgeKit handling the back-end admin.
