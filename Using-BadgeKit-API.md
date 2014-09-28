@@ -281,6 +281,8 @@ See the [webhooks](https://github.com/mozilla/badgekit-api/blob/master/docs/webh
 
 ## BadgeKit Guide List
 
+If you're integrating BadgeKit (Web app and API) with your own earner-facing site, you can use the guides below to complete your implementation. If you follow the guides in the order listed, you learn how to list badges using the API, accept earner applications (which you can then process in the Web app), award and issue badges using the webhook messages.
+
 - [x] [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges)
 - [x] [Submitting Applications](https://github.com/mozilla/badgekit-api/wiki/Submitting-Applications) - _with evidence_
 - [x] [Application Review Webhooks](https://github.com/mozilla/badgekit-api/wiki/Application-Review-Webhooks) - _responding to application reviews being submitted_
