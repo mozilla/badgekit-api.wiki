@@ -43,6 +43,8 @@ POST /systems/:slug/issuers/:slug/badges/:slug/instances
 POST /systems/:slug/issuers/:slug/programs/:slug/badges/:slug/instances
 ```
 
+See the [API docs](https://github.com/mozilla/badgekit-api/blob/master/docs/issuing.md#create-a-badge-instance) for more on the badge issuing endpoints.
+
 #### Expected Post Data Example
 
 ```json
@@ -92,6 +94,8 @@ PUT /systems/:slug/badges/:slug/applications/:slug
 PUT /systems/:slug/issuers/:slug/badges/:slug/applications/:slug
 PUT /systems/:slug/issuers/:slug/programs/:slug/badges/:slug/applications/:slug
 ```
+
+See the [API docs](https://github.com/mozilla/badgekit-api/blob/master/docs/assessment.md#update-an-application) for more on the application update endpoints.
 
 #### Expected Put Data Example
 
@@ -266,6 +270,8 @@ POST /systems/system-slug/issuers/issuer-slug/badges/badge-slug/instances
 POST /systems/system-slug/issuers/issuer-slug/programs/program-slug/badges/badge-slug/instances
 ```
 
+See the [API docs](https://github.com/mozilla/badgekit-api/blob/master/docs/issuing.md#create-a-badge-instance) for more on the badge issuing endpoints.
+
 In the sample code, the badge simply belongs to a system, so we can define the path as follows:
 
 ```js
@@ -427,6 +433,8 @@ PUT /systems/system-slug/badges/badge-slug/applications/application-slug
 PUT /systems/system-slug/issuers/issuer-slug/badges/badge-slug/applications/application-slug
 PUT /systems/system-slug/issuers/issuer-slug/programs/program-slug/badges/badge-slug/applications/application-slug
 ```
+
+See the [API docs](https://github.com/mozilla/badgekit-api/blob/master/docs/assessment.md#update-an-application) for more on the application update endpoints.
 
 All we need to pass as data to this endpoint is a `processed` field, which will be a date:
 
