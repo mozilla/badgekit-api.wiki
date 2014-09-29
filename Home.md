@@ -12,6 +12,8 @@ The BadgeKit API handles the data for badges and provides a series of webhooks y
 
 Your earner-facing site can plug into the BadgeKit API to retrieve badge information and receive callbacks when certain badging events occur, such as a badge being issued. This allows you to configure all aspects of interaction and communication with your badge earners, while BadgeKit manages the back-end.
 
+___Once you have BadgeKit setup, you will have to carry out a few steps to integrate it with your own site. See the [Next Steps](#next-steps) section below for guidance.___
+
 ## Contents
 
 * [Example usage](#example-usage)
