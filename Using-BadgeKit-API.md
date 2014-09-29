@@ -2,7 +2,7 @@ You can use the BadgeKit API to implement badging processes in your own sites an
 
 The pages in this wiki provide tutorial-style material on using the API. For a basic reference outlining the API endpoints and data, see the [docs](https://github.com/mozilla/badgekit-api/tree/master/docs).
 
-__The initial API guides will use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site.__
+__The API guides use node.js examples to demonstrate the key processes you need to connect BadgeKit to your own earner-facing site. If you're using other languages/ platforms, you should be able to see how you can use BadgeKit to deliver your implementation.__
 
 ## Contents
 
