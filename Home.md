@@ -153,7 +153,7 @@ If you are using the BadgeKit API but not the admin interface (`openbadges-badge
 
 ## Resources
 
-To get started with the API, see these guides:
+To get started integrating your site with the API, see these guides:
 * [Using BadgeKit API](https://github.com/mozilla/badgekit-api/wiki/Using-BadgeKit-API)
 * [Retrieving Badges](https://github.com/mozilla/badgekit-api/wiki/Retrieving-Badges)
 * [Submitting Applications](https://github.com/mozilla/badgekit-api/wiki/Submitting-Applications)
