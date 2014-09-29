@@ -6,11 +6,21 @@ __For an overview of the API endpoints, including sample data sent and received,
 
 Issuers can use the BadgeKit tools to facilitate creating, managing and awarding Open Badges. You can use the BadgeKit API on its own or can combine it with the [BadgeKit Web app](https://github.com/mozilla/openbadges-badgekit).
 
-The BadgeKit Web app provides an administrative interface for badge issuers to create, design, define and publish Open Badges. The app also supports processing applications for badges, so that can manage the full lifecycle of a badge, from creating it to awarding it. 
+The BadgeKit Web app provides an administrative interface for badge issuers to create, design, define and publish Open Badges. The app also supports processing applications for badges, so that you can manage the full lifecycle of a badge, from creating it to awarding it. 
 
 The BadgeKit API handles the data for badges and provides a series of webhooks you can use to build custom interfaces for your community of badge earners (or to implement badging within your existing site or application).
 
 Your earner-facing site can plug into the BadgeKit API to retrieve badge information and receive callbacks when certain badging events occur, such as a badge being issued. This allows you to configure all aspects of interaction and communication with your badge earners, while BadgeKit manages the back-end.
+
+## Contents
+
+* [Example usage](#example-usage)
+* [Systems, Issuers and Programs](#systems-issuers-and-programs)
+* [Webhooks](#webhooks)
+* [Authentication](#authentication)
+* [Installation](#installation)
+* [Next Steps](#next-steps)
+* [Resources](#resources)
 
 ## Example usage
 
@@ -94,6 +104,52 @@ Once you have the BadgeKit API and Web app up and running, you will still need t
  * _even if you use BadgeKit to approve earner badge applications, you still need to issue the badges (i.e. create badge instances)_
 * communicate with your earners
  * _BadgeKit will not contact your earners in any way_
+
+You can use the following guidance to help figure out which integration steps you might need to carry out:
+
+* [I'm using the BadgeKit API AND Web app AND will be accepting earner applications for badges](#api-app-ass)
+* [I'm using the BadgeKit API AND Web app (no assessment)](#api-app)
+* [I'm using the BadgeKit API only](#api-only)
+
+<a name="api-app-ass"></a>
+### BadgeKit API + Web app + Assessment
+
+If you plan on using assessment and are using the Web app as well as the API, the following integration steps will be typical:
+* configuring a webhook URL
+* listing badges on your site
+* accepting earner applications and forwarding them to the API
+* detecting the `review` webhook, contacting the earner regarding the status of their application
+* issuing badges, optionally following user interaction to accept an offered badge
+* detecting the `award` webhook, optionally contacting the earner to push their badge to a backpack
+
+<a name="api-app"></a>
+### BadgeKit API + Web app (no assessment)
+
+If your issuer implementation does not feature assessment and you are using the Web app, the following optional integration steps may apply to you:
+* configuring a webhook URL
+* listing badges on your site
+* issuing badges (creating badge instances)
+* detecting the `award` webhook, optionally contacting the earner to push their badge to a backpack
+
+<a name="api-only"></a>
+### BadgeKit API only (without Web app admin interface)
+
+If you are using the BadgeKit API but not the admin interface (`openbadges-badgekit` Web app), the API provides a host of endpoints you can use to complete both badge admin and issuing. For a full reference, see the [API docs](https://github.com/mozilla/badgekit-api/blob/master/docs/api-endpoints.md). The following steps are among the options facilitated by BadgeKit API:
+
+* adding new badges/ updating badge information
+ * _forwarding the data from your own badge creation system_
+* adding/ managing admin levels `issuer` and `program`
+* listing available badges
+* submitting earner applications (with evidence)
+ * _forwarding from your own application handling system_
+* viewing earner applications
+* submitting application reviews 
+ * _forwarding from your own application review system_
+* receiving data from the `review` webhook
+* issuing badges
+* receiving data from the `award` webhook
+* creating, retrieving and issuing with claim codes
+* creating and managing milestones
 
 ## Resources
 
